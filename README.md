@@ -16,7 +16,7 @@
 | Student Name | School Email | GitHub Username |
 |    :---:     |     :---:     |     :---:       |
 | member1      |               |                 |
-| member2      |               |                 |
+| Juan Mora    | jmora4@sfsu.edu | juanm0128     |
 | member3      |               |                 |
 | member4      |               |                 |
 | member5      |               |                 |
