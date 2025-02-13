@@ -15,7 +15,7 @@
 
 | Student Name | School Email | GitHub Username |
 |    :---:     |     :---:     |     :---:       |
-| member1      |               |                 |
+| Maniya Kohli      |     924423224@sfsu.edu          |     Maniya-Kohli            |
 | Juan Mora    | jmora4@sfsu.edu | juanm0128     |
 | member3      |               |                 |
 | member4      |               |                 |
