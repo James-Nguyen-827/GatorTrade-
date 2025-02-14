@@ -18,7 +18,7 @@
 | Maniya Kohli      |     924423224@sfsu.edu          |     Maniya-Kohli            |
 | Juan Mora    | jmora4@sfsu.edu | juanm0128     |
 | Temuujin Otgonbayar    | totgonbayar@sfsu.edu | temukaO         |
-| member4      |               |                 |
+| James Nguyen      | jnguyen88@mail.sfsu.edu              |  James-Nguyen-827               |
 | member5      |               |                 |
 | member6      |               |                 |
 
