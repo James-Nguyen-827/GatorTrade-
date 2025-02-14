@@ -19,7 +19,7 @@
 | Juan Mora    | jmora4@sfsu.edu | juanm0128     |
 | Temuujin Otgonbayar    | totgonbayar@sfsu.edu | temukaO         |
 | James Nguyen      | jnguyen88@mail.sfsu.edu              |  James-Nguyen-827               |
-| member5      |               |                 |
+| Joshua Garcia      | rrodriguezgarcia@sfsu.edu | JoshuaR503 |
 | member6      |               |                 |
 
 ## NO code needs to be stored in the root of your repository. You may rename the application folder if you like to your team's application name. But all source code related to your team's application should be stored inside the application folder.
