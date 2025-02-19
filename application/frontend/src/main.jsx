@@ -10,9 +10,8 @@ const root = document.getElementById("root");
 ReactDOM.createRoot(root).render(
   <BrowserRouter>
     <Routes>
-        <Route index element={<Home />} />
-        <Route path="about" element={<About />} />
-
-      </Routes>
+      <Route index element={<Home />} />
+      <Route path="about" element={<About />} />
+    </Routes>
   </BrowserRouter>
 );
