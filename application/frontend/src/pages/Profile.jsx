@@ -1,9 +1,11 @@
 import { useParams } from "react-router";
-import { teamMembers } from "../data/teamData.json" assert { type: "json" };
+import  teamMembers  from "../data/teamData";
 
 function Profile() {
+
     const { name } = useParams();
     const user = teamMembers.find((member) => member.name === name);
+
     return (
         <div>
             <h2>Profile</h2>

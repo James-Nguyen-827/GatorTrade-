@@ -1,5 +1,5 @@
 import {Link} from "react-router"
-import { teamMembers } from "../data/teamData.json" assert { type: "json" };
+import teamMembers from "../data/teamData";
 
 function About() {
     return (
