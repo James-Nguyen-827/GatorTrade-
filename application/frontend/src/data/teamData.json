@@ -1,12 +1,9 @@
 [
     {
         "id": 1,
-        "name": "John Doe",
-        "role": "Developer"
-    },
-    {
-        "id": 2,
-        "name": "Jane Smith",
-        "role": "Designer"
+        "name": "Joshua Garcia",
+        "image": "/public/images/profile/joshua.png",
+        "slug": "joshua-garcia",
+        "role": "Frontend Lead"
     }
 ]
