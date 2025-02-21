@@ -12,5 +12,12 @@
         "image": "/public/images/profile/temuujin.png",
         "slug": "temuujin-otgonbayar",
         "role": "Github Master"
+    },
+    {
+      "id": 2,
+      "name": "James Nguyen",
+      "image": "/public/images/profile/james.jpg",
+      "slug": "james-nguyen",
+      "role": "Frontend Contributor"
     }
 ]
