@@ -5,5 +5,12 @@
         "image": "/public/images/profile/joshua.png",
         "slug": "joshua-garcia",
         "role": "Frontend Lead"
+    },
+    {
+        "id": 3,
+        "name": "Temuujin Otgonbayar",
+        "image": "/public/images/profile/temuujin.png",
+        "slug": "temuujin-otgonbayar",
+        "role": "Github Master"
     }
 ]
