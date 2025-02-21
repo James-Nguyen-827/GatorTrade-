@@ -7,6 +7,13 @@
         "role": "Frontend Lead"
     },
     {
+        "id": 3,
+        "name": "Temuujin Otgonbayar",
+        "image": "/public/images/profile/temuujin.png",
+        "slug": "temuujin-otgonbayar",
+        "role": "Github Master"
+    },
+    {
       "id": 2,
       "name": "James Nguyen",
       "image": "/public/images/profile/james.jpg",

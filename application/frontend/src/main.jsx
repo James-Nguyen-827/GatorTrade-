@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import About from "./pages/About.jsx";
 import Home from "./pages/Home.jsx";
 import JoshuaProfile from "./pages/about/Joshua.jsx";
+import TemuujinProfile from "./pages/about/Temuujin.jsx";
 import JamesProfile  from "./pages/about/James.jsx";
 import Navbar from "./components/navbar.jsx";
 
@@ -20,6 +21,7 @@ ReactDOM.createRoot(root).render(
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="about/joshua-garcia" element={<JoshuaProfile />} />
+        <Route path="about/temuujin-otgonbayar" element={<TemuujinProfile />} />
         <Route path="about/james-nguyen" element={<JamesProfile />} />
       </Routes>  
     </div>
