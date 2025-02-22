@@ -7,10 +7,24 @@
         "role": "Frontend Lead"
     },
     {
-        "id": 2,
-        "name": "Juan Mora",
-        "image": "/images/profile/juan.jpg",
-        "slug": "juan-mora",
-        "role": "Backend Lead"
+        "id": 3,
+        "name": "Temuujin Otgonbayar",
+        "image": "/public/images/profile/temuujin.png",
+        "slug": "temuujin-otgonbayar",
+        "role": "Github Master"
+    },
+    {
+      "id": 2,
+      "name": "James Nguyen",
+      "image": "/public/images/profile/james.jpg",
+      "slug": "james-nguyen",
+      "role": "Frontend Contributor"
+    },
+    {
+      "id": 4,
+      "name": "Juan Mora",
+      "image": "/images/profile/juan.jpg",
+      "slug": "juan-mora",
+      "role": "Backend Lead"
     }
 ]
