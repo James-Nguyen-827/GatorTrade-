@@ -5,5 +5,12 @@
         "image": "/public/images/profile/joshua.png",
         "slug": "joshua-garcia",
         "role": "Frontend Lead"
+    },
+    {
+        "id": 2,
+        "name": "Juan Mora",
+        "image": "/images/profile/juan.jpg",
+        "slug": "juan-mora",
+        "role": "Backend Lead"
     }
 ]
