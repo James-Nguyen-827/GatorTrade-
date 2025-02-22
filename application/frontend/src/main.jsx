@@ -8,6 +8,7 @@ import JoshuaProfile from "./pages/about/Joshua.jsx";
 import JuanProfile from "./pages/about/Juan.jsx";
 import TemuujinProfile from "./pages/about/Temuujin.jsx";
 import JamesProfile  from "./pages/about/James.jsx";
+import ManiyaProfile from "./pages/about/Maniya.jsx";
 import Navbar from "./components/navbar.jsx";
 
 const root = document.getElementById("root");
@@ -25,6 +26,7 @@ ReactDOM.createRoot(root).render(
         <Route path="about/juan-mora" element={<JuanProfile />} />
         <Route path="about/temuujin-otgonbayar" element={<TemuujinProfile />} />
         <Route path="about/james-nguyen" element={<JamesProfile />} />
+        <Route path="about/maniya-kohli" element={<ManiyaProfile />} />
       </Routes>  
     </div>
     

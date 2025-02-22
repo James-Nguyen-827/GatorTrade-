@@ -26,5 +26,12 @@
       "image": "/images/profile/juan.jpg",
       "slug": "juan-mora",
       "role": "Backend Lead"
+    },
+    {
+      "id": 5,
+      "name": "Maniya Kohli",
+      "image": "/public/images/profile/maniya.jpeg",
+      "slug": "maniya-kohli",
+      "role": "Team Lead"
     }
 ]
