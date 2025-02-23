@@ -14,7 +14,7 @@
 4. Database URL or IP and port used: 3306
 5. Database username: team3_user
 6. Database password: CSC@Team3
-7. Database name: team3BuyandSell
+7. Database name: team3_BuyandSell
 8. Instructions on how to use the above information.
 
 # Most important things to Remember
