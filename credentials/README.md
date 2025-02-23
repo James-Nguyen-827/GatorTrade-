@@ -16,6 +16,14 @@
 6. Database password: CSC@Team3
 7. Database name: team3_BuyandSell
 8. Instructions on how to use the above information.
+    1. Download the Credentials File
+    2. Set Correct Permissions:
+    Run the following command to set the correct permissions for the key file:
+
+    chmod 400 /path/to/ec2-key-Team-3.pem
+
+    3. Use the following command to connect:
+    ssh -i /path/to/ec2-key-Team-3.pem ubuntu@3.87.28.46
 
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
