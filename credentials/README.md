@@ -12,9 +12,9 @@
 3. SSH password or key: SSHec2-key-Team-3.pem
     <br>SSH Command to Access EC2:  ssh -i ~/credentials/ec2-key-Team-3.pem
 4. Database URL or IP and port used: 3306
-5. Database username: root
+5. Database username: team3_user
 6. Database password: CSC@Team3
-7. Database name (basically the name that contains all your tables)
+7. Database name: team3BuyandSell
 8. Instructions on how to use the above information.
 
 # Most important things to Remember
