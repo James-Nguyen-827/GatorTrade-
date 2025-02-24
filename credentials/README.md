@@ -15,6 +15,8 @@
 7. Database password: CSC@Team3
 8. Database name: team3_BuyandSell
 9. Instructions on how to use the above information.
+   Note that all the SSH keys mentioned in the "List Of Authorized Keys For VM Access" file have been provided direct access to Server via SSH key. Just use the following command : "ssh ubuntu@3.87.28.46". Class CTO's ssh key is included in the file.
+
     1. Download the Credentials File.
 
     2. Set Correct Permissions:  
