@@ -10,25 +10,22 @@
 1. Server URL or IP: http://3.87.28.46/
 2. SSH username: ubuntu
 3. SSH password or key: ec2-key-Team-3.pem
-4. Database URL or IP and port used: 3306
-5. Database username: team3_user
-6. Database password: CSC@Team3
-7. Database name: team3_BuyandSell
-8. Instructions on how to use the above information.
-    1. Download the Credentials File
+5. Database URL or IP and port used: 3306
+6. Database username: team3_user
+7. Database password: CSC@Team3
+8. Database name: team3_BuyandSell
+9. Instructions on how to use the above information.
+    1. Download the Credentials File.
 
     2. Set Correct Permissions:  
-    Run the following command to set the correct permissions for the key file:
+    Run the following command to set the correct permissions for the key file: "chmod 400 /path/to/ec2-key-Team-3.pem"
 
-    chmod 400 /path/to/ec2-key-Team-3.pem
-
-    3. Use the following command to connect:
-    ssh -i /path/to/ec2-key-Team-3.pem ubuntu@3.87.28.46
+    3. Use the following command to connect: "ssh -i /path/to/ec2-key-Team-3.pem ubuntu@3.87.28.46"
     
-    4. run command  sudo mysql -u root -p this will allow u to access the DB. 
-       Note that after this you will be asked to fill in password.
+    4. run command "sudo mysql -u root -p" this will allow u to access the DB. 
+       Note that after this you will be asked to fill in database password ( Provided above.)
 
-    5. run command show databases. you should be able to see our Database team3_BuyandSell
+    5. run command "Show Databases" , You should be able to see our Database "team3_BuyandSell"
     
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
