@@ -2,7 +2,7 @@ function Home() {
     return (
       <div>
         <h2>Home Page</h2>
-        <p>Welcome to the home page!</p>
+        <p>CSC 648, Team 3</p>
       </div>
     );
   }
