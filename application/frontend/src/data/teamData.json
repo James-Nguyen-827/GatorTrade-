@@ -2,21 +2,21 @@
     {
         "id": 1,
         "name": "Joshua Garcia",
-        "image": "/public/images/profile/joshua.png",
+        "image": "/images/profile/joshua.png",
         "slug": "joshua-garcia",
         "role": "Frontend Lead"
     },
     {
         "id": 3,
         "name": "Temuujin Otgonbayar",
-        "image": "/public/images/profile/temuujin.png",
+        "image": "/images/profile/temuujin.png",
         "slug": "temuujin-otgonbayar",
         "role": "Github Master"
     },
     {
       "id": 2,
       "name": "James Nguyen",
-      "image": "/public/images/profile/james.jpg",
+      "image": "/images/profile/James.jpg",
       "slug": "james-nguyen",
       "role": "Frontend Contributor"
     },
@@ -30,7 +30,7 @@
     {
       "id": 5,
       "name": "Maniya Kohli",
-      "image": "/public/images/profile/maniya.jpeg",
+      "image": "/images/profile/maniya.jpeg",
       "slug": "maniya-kohli",
       "role": "Team Lead"
     }
