@@ -18,7 +18,7 @@ function JoshuaProfile() {
 
                 <div className="col-12 col-lg-4 d-flex justify-content-end align-items-start">
                     <img 
-                        src="/public/images/profile/joshua.png" 
+                        src="/images/profile/joshua.png" 
                         className="img-fluid rounded" 
                         alt="Joshua Garcia"
                         style={{ 

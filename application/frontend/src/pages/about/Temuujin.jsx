@@ -18,7 +18,7 @@ function TemuujinProfile() {
 
                 <div className="col-12 col-lg-4 d-flex justify-content-end align-items-start">
                     <img 
-                        src="/public/images/profile/temuujin.png" 
+                        src="/images/profile/temuujin.png" 
                         className="img-fluid rounded" 
                         alt="Temuujin Otgonbayar"
                         style={{ 
