@@ -7,7 +7,7 @@
 
 # Below is a list of items required. Missing items will causes points to be deducted from multiple milestone submissions.
 
-1. Server URL or IP: 3.87.28.46
+1. Server URL or IP: http://3.87.28.46/
 2. SSH username: ubuntu
 3. SSH password or key: ec2-key-Team-3.pem
 4. Database URL or IP and port used: 3306
