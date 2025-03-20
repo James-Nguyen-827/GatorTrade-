@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: SSH into Server and Deploy
         run: |
-          ssh -o StrictHostKeyChecking=no ubuntu@YOUR_SERVER_IP << 'EOF'
+          ssh -o StrictHostKeyChecking=no ubuntu@3.87.28.46 << 'EOF'
             set -e  # Stop on errors
 
             BRANCH=${{ github.ref_name }}  # Get the branch name
