@@ -35,7 +35,7 @@ jobs:
             set -e  # Stop on errors
 
             BRANCH=${{ github.ref_name }}  # Get the branch name
-            cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03  # Navigate to the correct environment
+            cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03
             git pull origin $BRANCH  # Pull latest changes
 
             # Check if package-lock.json changed before running npm install
