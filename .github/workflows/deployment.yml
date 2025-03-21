@@ -1,18 +1,15 @@
 name: Deploy to Server
 
 on:
-  pull_request:
-    types:
-      - closed  # Runs when a PR is merged
   push:
     branches:
       - dev
       - staging
-      - production  # Runs on direct pushes to these branches
+      - main  # Runs on direct pushes to these branches
 
 jobs:
   deploy:
-    if: github.event_name == 'push' || github.event.pull_request.merged == true
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
 
     steps:
@@ -31,12 +28,19 @@ jobs:
           
       - name: SSH into Server and Deploy
         run: |
-          ssh ubuntu@3.87.28.46 
-            set -e  # Stop on errors
-            BRANCH=$(echo ${GITHUB_REF} | sed 's|refs/heads/||')
-            cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03
-            git pull origin $BRANCH  # Pull latest changes
-
+          # Extract the branch name based on the event type
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            BRANCH="${GITHUB_REF#refs/heads/}"
+          elif [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.pull_request.merged }}" == "true" ]]; then
+            BRANCH="${{ github.event.pull_request.head.ref }}"
+          fi
+          
+          echo "Deploying branch: $BRANCH"
+          
+          ssh ubuntu@3.87.28.46 <<EOF
+          set -e  # Stop on errors
+          cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03  # Navigate to the directory named after the branch
+          git pull origin $BRANCH  # Pull latest changes
             # Check if package-lock.json changed before running npm install
             if git diff --quiet HEAD@{1} HEAD package-lock.json; then
               echo "Dependencies unchanged, skipping npm install"
@@ -44,7 +48,6 @@ jobs:
               echo "package-lock.json changed, running npm install"
               npm ci
             fi
-
             npm run build  # Build frontend
             sudo systemctl restart nginx  # Restart Nginx to apply changes
           EOF
