@@ -48,6 +48,7 @@ jobs:
               echo "package-lock.json changed, running npm install"
               npm ci
             fi
+            cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03/application/frontend  # Navigate to the frontend directory to build 
             npm run build  # Build frontend
             sudo systemctl restart nginx  # Restart Nginx to apply changes
           EOF
