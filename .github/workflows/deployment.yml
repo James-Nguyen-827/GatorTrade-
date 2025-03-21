@@ -19,15 +19,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Set up SSH key
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+         
+      - name: Add server to known_hosts
         run: |
-          # Save the SSH private key from the secret to a file
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519  # Ensure correct permissions
-
+          mkdir -p ~/.ssh
+          ssh-keyscan -H 3.87.28.46 >> ~/.ssh/known_hosts
+          
       - name: SSH into Server and Deploy
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 ubuntu@3.87.28.46 << 'EOF'
+          ssh ubuntu@3.87.28.46 
             set -e  # Stop on errors
 
             BRANCH=${{ github.ref_name }}  # Get the branch name
