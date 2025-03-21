@@ -33,8 +33,7 @@ jobs:
         run: |
           ssh ubuntu@3.87.28.46 
             set -e  # Stop on errors
-
-            BRANCH=${{ github.ref_name }}  # Get the branch name
+            BRANCH=$(echo ${GITHUB_REF} | sed 's|refs/heads/||')
             cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03
             git pull origin $BRANCH  # Pull latest changes
 
