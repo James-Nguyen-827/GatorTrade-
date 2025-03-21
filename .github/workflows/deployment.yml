@@ -16,9 +16,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up SSH key
+        run: |
+          # Save the SSH private key from the secret to a file
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519  # Ensure correct permissions
+
       - name: SSH into Server and Deploy
         run: |
-          ssh -o StrictHostKeyChecking=no ubuntu@3.87.28.46 << 'EOF'
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 ubuntu@3.87.28.46 << 'EOF'
             set -e  # Stop on errors
 
             BRANCH=${{ github.ref_name }}  # Get the branch name
