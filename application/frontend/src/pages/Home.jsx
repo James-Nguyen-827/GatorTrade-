@@ -114,6 +114,13 @@ function Home() {
 
     return (
         <div className="container-fluid">
+            {/* Course Title */}
+            <div className="row">
+                <div className="col-12 text-center my-4">
+                    <h2 className="fw-bold">CSC 648/848 Spring 2025 Team 3</h2>
+                </div>
+            </div>
+
             <div className="row mt-4">
                 <SortFilterPanel 
                     sortBy={sortBy}
