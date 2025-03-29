@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useCategories } from '../contexts/CategoriesContext';
 import './navbar.css';
 
 const Navbar = () => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('all');
+    const { categories, selectedCategory, updateCategory, loading } = useCategories();
 
-    const categories = [
-        { value: 'all', label: 'All Categories' },
-        { value: 'electronics', label: 'Electronics' },
-        { value: 'books', label: 'Books' },
-        { value: 'furniture', label: 'Furniture' },
-        { value: 'clothing', label: 'Clothing' }
-    ];
+    // Add useEffect to check URL params on component mount
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const searchParam = params.get('search');
+        if (searchParam) {
+            setSearchQuery(searchParam);
+        }
+    }, []);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -45,17 +47,21 @@ const Navbar = () => {
                             {categories.find(cat => cat.value === selectedCategory)?.label}
                         </button>
                         <ul className="dropdown-menu">
-                            {categories.map(category => (
-                                <li key={category.value}>
-                                    <button 
-                                        className="dropdown-item" 
-                                        type="button"
-                                        onClick={() => setSelectedCategory(category.value)}
-                                    >
-                                        {category.label}
-                                    </button>
-                                </li>
-                            ))}
+                            {loading ? (
+                                <li><span className="dropdown-item">Loading...</span></li>
+                            ) : (
+                                categories.map(category => (
+                                    <li key={category.value}>
+                                        <button 
+                                            className="dropdown-item" 
+                                            type="button"
+                                            onClick={() => updateCategory(category.value)}
+                                        >
+                                            {category.label}
+                                        </button>
+                                    </li>
+                                ))
+                            )}
                         </ul>
                         <input 
                             type="search" 
