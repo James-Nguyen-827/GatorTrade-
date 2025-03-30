@@ -1,14 +1,81 @@
+require('dotenv').config();
 const express = require('express');
-const app = express();
-require('./config/db/db'); // DB connection test happens here
+const db = require('./config/db/db'); // Import the database object
+const categoryRoutes = require('./routes/categoryRoute');
+const ProductRoutes = require('./routes/productRoutes');
 
+const app = express();
+
+// Middleware
 app.use(express.json());
 
-app.get('/', (req, res) => {
-    res.send('Hello World (Database is connected!)');
+// Health check route
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
 });
 
-const PORT = 3000;
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT} (DB connection verified)`);
+async function initializeApp() {
+    try {
+        console.log('🚀 Attempting database connection...');
+        await db.sequelize.authenticate(); // FIXED: Proper sequelize call
+        console.log('✅ Database connection established');
+
+        // Test database query
+        const [result] = await db.sequelize.query('SELECT 1+1 AS result'); // FIXED
+        console.log('✅ Database test query result:', result);
+
+        // Sync models with database (Optional: { force: true } resets tables)
+        await db.sequelize.sync({ alter: true }); // Ensures tables are up to date
+        console.log('✅ Database synchronized');
+
+        // Routes
+        app.use('/api/categories', categoryRoutes);
+        app.use('/api/products', ProductRoutes);
+
+        // 404 handler
+        app.use((req, res) => res.status(404).json({
+            status: 'error',
+            message: 'Route not found'
+        }));
+
+        // Global error handling middleware
+        app.use((err, req, res, next) => {
+            console.error('❌ Unhandled error:', err.stack);
+            res.status(500).json({
+                status: 'error',
+                message: 'Internal server error'
+            });
+        });
+
+        // Start server
+        const PORT = process.env.PORT || 3000;
+        const server = app.listen(PORT, () => {
+            console.log(`🚀 Server running on port ${PORT}`);
+        });
+
+        // Handle server errors
+        server.on('error', (err) => {
+            console.error('❌ Server error:', err);
+            if (err.code === 'EADDRINUSE') {
+                console.error(`⚠️ Port ${PORT} is already in use`);
+            }
+        });
+
+    } catch (error) {
+        console.error('❌ Initialization failed:', error);
+        process.exit(1);
+    }
+}
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (err) => {
+    console.error('❌ Uncaught Exception:', err);
 });
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (err) => {
+    console.error('❌ Unhandled Rejection:', err);
+});
+
+// Start application
+initializeApp();

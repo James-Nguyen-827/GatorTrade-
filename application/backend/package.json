@@ -6,9 +6,12 @@
   "scripts": {
     "start": "node backend/app.js",
     "dev": "nodemon backend/app.js",
+    "debug": "nodemon --inspect backend/app.js",
     "test": "cd backend && jest",
+    "test:debug": "cd backend && node --inspect-brk node_modules/.bin/jest --runInBand",
     "lint": "cd backend && eslint .",
-    "prettier": "cd be && prettier --write ."
+    "lint:fix": "cd backend && eslint . --fix",
+    "prettier": "cd backend && prettier --write ."
   },
   "repository": {
     "type": "git",
