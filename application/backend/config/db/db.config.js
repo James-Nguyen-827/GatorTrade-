@@ -1,4 +1,4 @@
-require('dotenv').config();
+require("dotenv").config();
 
 module.exports = {
     development: {
@@ -7,13 +7,13 @@ module.exports = {
         database: process.env.DEV_DB_NAME,
         host: process.env.DEV_DB_HOST,
         port: process.env.DEV_DB_PORT,
-        dialect: 'mysql',
+        dialect: "mysql",
         dialectOptions: {
             ssl: {
                 require: true,
-                rejectUnauthorized: false
+                rejectUnauthorized: false,
             },
-            connectTimeout: 60000 // Increase timeout to 60 seconds
+            connectTimeout: 60000, // Increase timeout to 60 seconds
         },
     },
     test: {
@@ -22,14 +22,14 @@ module.exports = {
         database: process.env.TEST_DB_NAME,
         host: process.env.TEST_DB_HOST,
         port: process.env.TEST_DB_PORT,
-        dialect: 'mysql',
+        dialect: "mysql",
         logging: false,
         dialectOptions: {
             ssl: {
                 require: true,
-                rejectUnauthorized: false
-            }
-        }
+                rejectUnauthorized: false,
+            },
+        },
     },
     production: {
         username: process.env.PROD_DB_USER,
@@ -37,19 +37,19 @@ module.exports = {
         database: process.env.PROD_DB_NAME,
         host: process.env.PROD_DB_HOST,
         port: process.env.PROD_DB_PORT,
-        dialect: 'mysql',
+        dialect: "mysql",
         logging: false,
         pool: {
             max: 5,
             min: 0,
             acquire: 30000,
-            idle: 10000
+            idle: 10000,
         },
         dialectOptions: {
             ssl: {
                 require: true,
-                rejectUnauthorized: false
-            }
-        }
-    }
+                rejectUnauthorized: false,
+            },
+        },
+    },
 };

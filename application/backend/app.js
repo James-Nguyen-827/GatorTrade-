@@ -1,8 +1,11 @@
-require('dotenv').config();
-const express = require('express');
-const db = require('./config/db/db'); // Import the database object
-const categoryRoutes = require('./routes/categoryRoute');
-const ProductRoutes = require('./routes/productRoutes');
+require("dotenv").config();
+const express = require("express");
+const db = require("./config/db/db"); // Import the database object
+const categoryRoutes = require("./routes/categoryRoutes");
+const productRoutes = require("./routes/productRoutes");
+const messageRouts = require("./routes/messageRoutes");
+const userRoutes = require("./routes/userRoutes");
+const mediaRoutes = require("./routes/mediaRoutes");
 
 const app = express();
 
@@ -10,40 +13,45 @@ const app = express();
 app.use(express.json());
 
 // Health check route
-app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'ok' });
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
 });
 
 async function initializeApp() {
     try {
-        console.log('🚀 Attempting database connection...');
+        console.log("🚀 Attempting database connection...");
         await db.sequelize.authenticate(); // FIXED: Proper sequelize call
-        console.log('✅ Database connection established');
+        console.log("✅ Database connection established");
 
         // Test database query
-        const [result] = await db.sequelize.query('SELECT 1+1 AS result'); // FIXED
-        console.log('✅ Database test query result:', result);
+        const [result] = await db.sequelize.query("SELECT 1+1 AS result"); // FIXED
+        console.log("✅ Database test query result:", result);
 
         // Sync models with database (Optional: { force: true } resets tables)
         await db.sequelize.sync({ alter: true }); // Ensures tables are up to date
-        console.log('✅ Database synchronized');
+        console.log("✅ Database synchronized");
 
         // Routes
-        app.use('/api/categories', categoryRoutes);
-        app.use('/api/products', ProductRoutes);
+        app.use("/api/categories", categoryRoutes);
+        app.use("/api/products", productRoutes);
+        app.use("/api/users", userRoutes);
+        app.use("/api/messages", messageRouts);
+        app.use("/api/media", mediaRoutes);
 
         // 404 handler
-        app.use((req, res) => res.status(404).json({
-            status: 'error',
-            message: 'Route not found'
-        }));
+        app.use((req, res) =>
+            res.status(404).json({
+                status: "error",
+                message: "Route not found",
+            })
+        );
 
         // Global error handling middleware
         app.use((err, req, res, next) => {
-            console.error('❌ Unhandled error:', err.stack);
+            console.error("❌ Unhandled error:", err.stack);
             res.status(500).json({
-                status: 'error',
-                message: 'Internal server error'
+                status: "error",
+                message: "Internal server error",
             });
         });
 
@@ -54,27 +62,26 @@ async function initializeApp() {
         });
 
         // Handle server errors
-        server.on('error', (err) => {
-            console.error('❌ Server error:', err);
-            if (err.code === 'EADDRINUSE') {
+        server.on("error", (err) => {
+            console.error("❌ Server error:", err);
+            if (err.code === "EADDRINUSE") {
                 console.error(`⚠️ Port ${PORT} is already in use`);
             }
         });
-
     } catch (error) {
-        console.error('❌ Initialization failed:', error);
+        console.error("❌ Initialization failed:", error);
         process.exit(1);
     }
 }
 
 // Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-    console.error('❌ Uncaught Exception:', err);
+process.on("uncaughtException", (err) => {
+    console.error("❌ Uncaught Exception:", err);
 });
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (err) => {
-    console.error('❌ Unhandled Rejection:', err);
+process.on("unhandledRejection", (err) => {
+    console.error("❌ Unhandled Rejection:", err);
 });
 
 // Start application

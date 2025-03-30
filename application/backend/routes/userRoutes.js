@@ -1,18 +1,7 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const userController = require('../controllers/userController');
-// const authMiddleware = require('../middleware/authMiddleware');
+const { getAllUsers } = require("../controllers/userController");
 
-// Public routes
-router.post('/login', userController.login);
-router.post('/register', userController.createUser);
-
-// Protected routes (require authentication)
-// router.use(authMiddleware);
-
-router.get('/', userController.getAllUsers);
-router.get('/:id', userController.getUserById);
-router.put('/:id', userController.updateUser);
-router.delete('/:id', userController.deleteUser);
+router.get("/", getAllUsers);
 
 module.exports = router;

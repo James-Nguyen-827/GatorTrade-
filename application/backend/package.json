@@ -11,7 +11,7 @@
     "test:debug": "cd backend && node --inspect-brk node_modules/.bin/jest --runInBand",
     "lint": "cd backend && eslint .",
     "lint:fix": "cd backend && eslint . --fix",
-    "prettier": "cd backend && prettier --write ."
+    "format": "prettier --write '**/*.{js,ts,jsx,tsx,cjs,cts,mjs,mts,vue,astro}'"
   },
   "repository": {
     "type": "git",
@@ -44,6 +44,6 @@
     "dev": "nodemon app.js",
     "test": "jest",
     "lint": "eslint .",
-    "prettier": "prettier --write ."
+    "format": "prettier --write '**/*.{js,ts,jsx,tsx,cjs,cts,mjs,mts,vue,astro}'"
   }
 }

@@ -1,5 +1,5 @@
-require('dotenv').config(); // Load environment variables
-const { Sequelize, DataTypes } = require('sequelize');
+require("dotenv").config(); // Load environment variables
+const { Sequelize, DataTypes } = require("sequelize");
 
 // Load database configuration from environment variables
 const config = {
@@ -8,14 +8,14 @@ const config = {
     database: process.env.DEV_DB_NAME,
     host: process.env.DEV_DB_HOST,
     port: process.env.DEV_DB_PORT || 3306,
-    dialect: 'mysql',
+    dialect: "mysql",
     logging: false,
     pool: {
         max: 5,
         min: 0,
         acquire: 30000,
-        idle: 10000
-    }
+        idle: 10000,
+    },
 };
 
 // Initialize Sequelize with correct parameters
@@ -28,15 +28,20 @@ const sequelize = new Sequelize(
         port: config.port,
         dialect: config.dialect,
         logging: config.logging,
-        pool: config.pool
+        pool: config.pool,
     }
 );
 
 // Test database connection
-sequelize.authenticate()
-    .then(() => console.log(`✅ Successfully connected to database: ${config.database} at ${config.host}:${config.port}`))
-    .catch(err => {
-        console.error('❌ Database connection error:', err);
+sequelize
+    .authenticate()
+    .then(() =>
+        console.log(
+            `✅ Successfully connected to database: ${config.database} at ${config.host}:${config.port}`
+        )
+    )
+    .catch((err) => {
+        console.error("❌ Database connection error:", err);
         process.exit(1); // Exit if the database is not reachable
     });
 
@@ -45,8 +50,8 @@ const db = {};
 db.sequelize = sequelize;
 
 // Import models
-db.Category = require('../../models/category')(sequelize, DataTypes);
-db.Product = require('../../models/product')(sequelize, DataTypes);
+db.Category = require("../../models/category")(sequelize, DataTypes);
+db.Product = require("../../models/product")(sequelize, DataTypes);
 
 // Export database object
 module.exports = db;
