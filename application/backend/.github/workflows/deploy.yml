@@ -30,12 +30,19 @@ jobs:
           PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           HOST: ${{ secrets.EC2_HOST }}
           USER: ${{ secrets.EC2_USER }}
+          BRANCH: ${{ github.ref_name }}  # GitHub provides branch name directly
+
         run: |
-          echo "$PRIVATE_KEY" > private_key.pem
-          chmod 600 private_key.pem
-          ssh -i private_key.pem -o StrictHostKeyChecking=no $USER@$HOST << 'EOF'
+          # Setup SSH
+          mkdir -p ~/.ssh
+          echo "$PRIVATE_KEY" > ~/.ssh/private_key.pem
+          chmod 600 ~/.ssh/private_key.pem
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+          # SSH into EC2 and deploy
+          ssh -i ~/.ssh/private_key.pem -o StrictHostKeyChecking=no $USER@$HOST << EOF
             cd /home/ubuntu/your_project
-            git pull origin $( [ "${{ github.ref }}" == "refs/heads/main" ] && echo "main" || echo "dev" )
+            git pull origin $BRANCH
             npm install
             pm2 restart all  # Restart app using PM2
           EOF
