@@ -30,8 +30,7 @@ jobs:
           PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           HOST: ${{ secrets.EC2_HOST }}
           USER: ${{ secrets.EC2_USER }}
-          BRANCH: ${{ github.ref_name }}  # GitHub provides branch name directly
-
+          BRANCH: ${{ github.ref_name }}  # Auto-detect branch (dev or main)
         run: |
           # Setup SSH
           mkdir -p ~/.ssh
