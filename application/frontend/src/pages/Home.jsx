@@ -1,30 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import SortFilterPanel from '../components/SortFilterPanel';
 import ProductCard from '../components/ProductCard';
-import { useProducts } from '../hooks/useProducts';
+import { useProducts } from '../contexts/ProductsContext';
 import { useCategories } from '../contexts/CategoriesContext';
 
 function Home() {
-    const [sortBy, setSortBy] = useState('latest');
-    const [filters, setFilters] = useState({
-        price: 'all',
-        dateAdded: 'all',
-        search: ''
-    });
-    
+    const {
+        filteredProducts,
+        loading,
+        error,
+        sortBy,
+        filters,
+        setFilters,
+        setSortBy,
+        setSearchQuery
+    } = useProducts();
+
     const { categories, selectedCategory, updateCategory } = useCategories();
-    const { displayedProducts, loading, error } = useProducts(selectedCategory, sortBy, filters);
 
     // Sync URL parameters with state on mount and when URL changes
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         setSortBy(params.get('sort') || 'latest');
         setFilters({
-            price: params.get('price') || 'all',
-            dateAdded: params.get('dateAdded') || 'all',
-            search: params.get('search') || ''
+            price: params.get('price') || 'all'
         });
-    }, [window.location.search]);
+        setSearchQuery(params.get('search') || '');
+        updateCategory(params.get('category') || 'all');
+    }, []);
+    
 
     // Sorting and filtering logic
     const handleSortChange = (event) => {
@@ -35,38 +39,24 @@ function Home() {
     };
 
     const handleFilterChange = (type, value) => {
+        const params = new URLSearchParams(window.location.search);
+
         if (type === 'category') {
             updateCategory(value);
+            params.set('category', value);
         } else {
             setFilters(prev => ({ ...prev, [type]: value }));
-            const params = new URLSearchParams(window.location.search);
             params.set(type, value);
-            window.history.pushState({}, '', `?${params.toString()}`);
         }
+
+        window.history.pushState({}, '', `?${params.toString()}`);
     };
 
     // Home page states
-    const renderLoadingState = () => (
-        <div className="col-12 text-center py-5">
-            <div className="spinner-border text-primary" role="status">
-                <span className="visually-hidden">Loading...</span>
-            </div>
-        </div>
-    );
-
-    const renderErrorState = () => (
-        <div className="col-12">
-            <div className="alert alert-danger" role="alert">
-                {error}
-            </div>
-        </div>
-    );
-
     const renderEmptyState = () => {
-        const searchQuery = new URLSearchParams(window.location.search).get('search');
         return (
             <div className="col-12 text-center py-5">
-                {searchQuery ? (
+                {filters.search ? (
                     <>
                         <h4 className="text-muted">No results found</h4>
                         <p className="text-muted">Try adjusting your search or filters</p>
@@ -82,35 +72,19 @@ function Home() {
     };
 
     // Render products logic
-    const renderResultsCount = () => {        
-        const searchQuery = new URLSearchParams(window.location.search).get('search');
-        
-        // Only show count if there's a search query
-        if (searchQuery) {
-            return (
+    const renderProducts = () => (
+        <>
+            {filters.search && (
                 <h6 className="text-muted mb-3">
-                    Showing {displayedProducts.length} {displayedProducts.length === 1 ? 'result' : 'results'}
-                    {' '}for "{searchQuery}"
+                    Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'}
+                    {' '}for "{filters.search}"
                 </h6>
-            );
-        }
-        
-        return null;
-    };
-
-    const renderProducts = () => {
-        return (
-            (
-                <>
-                {renderResultsCount()}
-
-                {displayedProducts.map(product => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-                </>
-            )
-        )
-    }
+            )}
+            {filteredProducts.map(product => (
+                <ProductCard key={product.id} product={product} />
+            ))}
+        </>
+    );
 
     return (
         <div className="container-fluid">
@@ -124,7 +98,8 @@ function Home() {
             <div className="row mt-4">
                 <SortFilterPanel 
                     sortBy={sortBy}
-                    filters={{ ...filters, category: selectedCategory }}
+                    filters={filters}
+                    selectedCategory={selectedCategory}
                     categories={categories}
                     onSortChange={handleSortChange}
                     onFilterChange={handleFilterChange}
@@ -132,10 +107,23 @@ function Home() {
 
                 <div className="col-md-9">
                     <div className="row">
-                        {loading ? renderLoadingState() 
-                         : error ? renderErrorState()
-                         : displayedProducts.length === 0 ? renderEmptyState()
-                         : renderProducts()}
+                        {loading ? (
+                            <div className="col-12 text-center py-5">
+                                <div className="spinner-border text-primary" role="status">
+                                    <span className="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        ) : error ? (
+                            <div className="col-12">
+                                <div className="alert alert-danger" role="alert">
+                                    {error}
+                                </div>
+                            </div>
+                        ) : filteredProducts.length === 0 ? (
+                            renderEmptyState()
+                        ) : (
+                            renderProducts()
+                        )}
                     </div>
                 </div>
             </div>
@@ -144,4 +132,3 @@ function Home() {
 }
 
 export default Home;
-  

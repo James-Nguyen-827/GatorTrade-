@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { CategoriesProvider } from './contexts/CategoriesContext';
+import { ProductsProvider } from "./contexts/ProductsContext.jsx";
 
 import About from "./pages/About.jsx";
 import Home from "./pages/Home.jsx";
@@ -19,6 +20,7 @@ const root = document.getElementById("root");
 ReactDOM.createRoot(root).render(
   <BrowserRouter>
     <CategoriesProvider>
+    <ProductsProvider>
       <Navbar/>
       <div className="container">
         <Routes>
@@ -34,6 +36,7 @@ ReactDOM.createRoot(root).render(
 
         </Routes>  
       </div>
+      </ProductsProvider>
     </CategoriesProvider>
   </BrowserRouter>
 );

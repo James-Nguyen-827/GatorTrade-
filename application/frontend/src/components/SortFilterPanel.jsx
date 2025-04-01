@@ -1,6 +1,6 @@
 import React from 'react';
 
-const SortFilterPanel = ({ sortBy, filters, onSortChange, onFilterChange }) => {
+const SortFilterPanel = ({ sortBy, filters, categories, selectedCategory, onSortChange, onFilterChange }) => {
   return (
     <div className="col-md-3 mb-4 mb-md-0">
       <div className="bg-light p-3 rounded">
@@ -42,14 +42,15 @@ const SortFilterPanel = ({ sortBy, filters, onSortChange, onFilterChange }) => {
 
           <select 
             className="form-select"
-            value={filters.category}
+            value={selectedCategory}
             onChange={(e) => onFilterChange('category', e.target.value)}
           >
             <option value="all">Category (Any)</option>
-            <option value="electronics">Electronics</option>
-            <option value="books">Books</option>
-            <option value="furniture">Furniture</option>
-            <option value="clothing">Clothing</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>

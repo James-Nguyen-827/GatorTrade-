@@ -1,9 +1,10 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_URL } from '../utils/constants';
 
 const CategoriesContext = createContext();
 
-export function CategoriesProvider({ children }) {
+export const CategoriesProvider = ({ children }) => {
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [loading, setLoading] = useState(true);
@@ -22,19 +23,15 @@ export function CategoriesProvider({ children }) {
             try {
                 setLoading(true);
                 // Replace this with your actual API call
-                const response = await fetch('/api/categories');
+                const response = await fetch(`http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/categories/`);
                 const data = await response.json();
+
+                console.log(data)
                 setCategories(data);
             } catch (err) {
                 setError('Failed to load categories');
                 // Fallback categories in case of error
-                setCategories([
-                    { value: 'all', label: 'All Categories' },
-                    { value: 'electronics', label: 'Electronics' },
-                    { value: 'books', label: 'Books' },
-                    { value: 'furniture', label: 'Furniture' },
-                    { value: 'clothing', label: 'Clothing' }
-                ]);
+                // ?
             } finally {
                 setLoading(false);
             }
@@ -45,11 +42,11 @@ export function CategoriesProvider({ children }) {
 
     const updateCategory = (category) => {
         setSelectedCategory(category);
-        
+
         // Update URL
         const params = new URLSearchParams(window.location.search);
         params.set('category', category);
-        
+
         // Preserve other parameters like search query
         navigate(`?${params.toString()}`, { replace: true });
     };
@@ -75,4 +72,4 @@ export function useCategories() {
         throw new Error('useCategories must be used within a CategoriesProvider');
     }
     return context;
-} 
+}
