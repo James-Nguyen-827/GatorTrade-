@@ -1,22 +1,15 @@
 const { Product } = require("../models");
 const { Op } = require("sequelize");
 
-// Default pagination values
-const DEFAULT_LIMIT = 10;
-const DEFAULT_OFFSET = 0;
-
 const ProductService = {
-    async getAllProducts({ limit, offset } = {}) {
+    async getAllProducts({ limit = DEFAULT_LIMIT, offset = DEFAULT_OFFSET } = {}) {
         try {
-            const finalLimit = limit !== undefined ? parseInt(limit) : DEFAULT_LIMIT;
-            const finalOffset = offset !== undefined ? parseInt(offset) : DEFAULT_OFFSET;
-
-            console.log(`Fetching products with limit ${finalLimit} and offset ${finalOffset}...`);
+            console.log(`Fetching products with limit ${limit} and offset ${offset}...`);
 
             const totalCount = await Product.count();
             const products = await Product.findAll({
-                limit: finalLimit,
-                offset: finalOffset,
+                limit: limit,
+                offset: offset,
                 order: [['createdAt', 'DESC']]
             });
 
@@ -31,10 +24,8 @@ const ProductService = {
         }
     },
 
-    async getProductsByCategoryId(categoryId, { limit, offset } = {}) {
+    async getProductsByCategoryId(categoryId, { limit = DEFAULT_LIMIT, offset = DEFAULT_OFFSET } = {}) {
         try {
-            const finalLimit = limit !== undefined ? parseInt(limit) : DEFAULT_LIMIT;
-            const finalOffset = offset !== undefined ? parseInt(offset) : DEFAULT_OFFSET;
 
             console.log(`Fetching products by category id ${categoryId}...`);
 
@@ -42,8 +33,8 @@ const ProductService = {
             const totalCount = await Product.count();
             const products = await Product.findAll({
                 where,
-                limit: finalLimit,
-                offset: finalOffset,
+                limit: limit,
+                offset: offset,
                 order: [['createdAt', 'DESC']]
             });
 
@@ -75,11 +66,8 @@ const ProductService = {
         }
     },
 
-    async searchProduct(searchQuery, { limit, offset } = {}) {
+    async searchProduct(searchQuery,   { limit = DEFAULT_LIMIT, offset = DEFAULT_OFFSET }) {
         try {
-            const finalLimit = limit !== undefined ? parseInt(limit) : DEFAULT_LIMIT;
-            const finalOffset = offset !== undefined ? parseInt(offset) : DEFAULT_OFFSET;
-
             console.log(`Searching products for "${searchQuery}"...`);
 
             const where = {
@@ -92,8 +80,8 @@ const ProductService = {
             const totalCount = await Product.count({ where });
             const products = await Product.findAll({
                 where,
-                limit: finalLimit,
-                offset: finalOffset,
+                limit: limit,
+                offset: offset,
                 order: [['createdAt', 'DESC']]
             });
 
