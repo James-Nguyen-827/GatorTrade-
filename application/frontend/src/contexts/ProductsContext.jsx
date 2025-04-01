@@ -4,68 +4,54 @@ import { useCategories } from './CategoriesContext';
 const ProductsContext = createContext();
 
 export const ProductsProvider = ({ children }) => {
-
-    // Product mangement
     const { selectedCategory } = useCategories();
+
+    // State
     const [products, setProducts] = useState([]);
-
-    // Product search
-    const [searchQuery, setSearchQuery] = useState('');
-
-    // Product filtering and sorting
-    const [sortBy, setSortBy] = useState('latest');
     const [filteredProducts, setFilteredProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [sortBy, setSortBy] = useState('latest');
     const [filters, setFilters] = useState({
         price: 'all',
     });
 
-    // Product state
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-
-    // Fetch products when search changes
+    // Fetch products whenever search or category changes
     useEffect(() => {
         const fetchProducts = async () => {
             try {
                 setLoading(true);
-    
-                let response;
+                let url;
+
                 if (searchQuery.trim() !== '') {
-
-                    // Use actual search endpoint
-                    const searchUrl = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/search?query=${encodeURIComponent(searchQuery)}`;
-                    response = await fetch(searchUrl);
+                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/search?query=${encodeURIComponent(searchQuery)}`;
+                } else if (selectedCategory !== 'all') {
+                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/category/${selectedCategory}`;
                 } else {
-                    // Use regular products endpoint
-                    const productsUrl = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/`;
-                    response = await fetch(productsUrl);
+                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/`;
                 }
-    
-                const data = await response.json();
 
+                const response = await fetch(url);
+                const data = await response.json();
                 setProducts(data);
                 setError(null);
             } catch (err) {
+                console.error('Error fetching products:', err);
                 setError('Failed to load products.');
                 setProducts([]);
             } finally {
                 setLoading(false);
             }
         };
-    
+
         fetchProducts();
-    }, [searchQuery]);
-    
+    }, [searchQuery, selectedCategory]);
 
     // Local filtering and sorting
     useEffect(() => {
         let result = [...products];
-
-        // Filter by category from context
-        if (selectedCategory !== 'all') {
-            result = result.filter(p => String(p.categoryId) === String(selectedCategory));
-        }
 
         // Filter by price
         if (filters.price !== 'all') {
@@ -96,7 +82,7 @@ export const ProductsProvider = ({ children }) => {
         }
 
         setFilteredProducts(result);
-    }, [products, filters.price, sortBy, selectedCategory]);
+    }, [products, filters.price, sortBy]);
 
     return (
         <ProductsContext.Provider value={{

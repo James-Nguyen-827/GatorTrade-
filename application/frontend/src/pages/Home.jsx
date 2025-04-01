@@ -13,6 +13,7 @@ function Home() {
         filters,
         setFilters,
         setSortBy,
+        searchQuery,
         setSearchQuery
     } = useProducts();
 
@@ -74,10 +75,10 @@ function Home() {
     // Render products logic
     const renderProducts = () => (
         <>
-            {filters.search && (
+            {searchQuery && (
                 <h6 className="text-muted mb-3">
                     Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'}
-                    {' '}for "{filters.search}"
+                    {' '}for "{searchQuery}"
                 </h6>
             )}
             {filteredProducts.map(product => (
