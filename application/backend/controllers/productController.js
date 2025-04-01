@@ -13,6 +13,13 @@ const ProductController = {
         res.json(products);
     },
 
+    async getProductById(req, res) {
+        let productId = req.params.id;
+        const product =
+            await productService.getProductById(productId);
+        res.json(product);
+    },
+
     async searchProduct(req, res) {
         try {
             const { query } = req.query; // ✅ Get search query from request params
