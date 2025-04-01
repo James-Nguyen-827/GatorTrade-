@@ -1,10 +1,13 @@
-name: Deploy to EC2
+name: Backend Deployment to EC2
+
 
 on:
   push:
     branches:
       - dev
       - main
+    paths:
+      - 'backend/**'  # Only trigger when backend files change
 
 jobs:
   deploy:
@@ -20,10 +23,14 @@ jobs:
           node-version: 18
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          cd backend
+          npm install
 
       - name: Run tests
-        run: npm test  # Ensure tests pass before deploying
+        run: |
+          cd backend
+          npm test  # Ensure tests pass before deploying
 
       - name: Deploy to EC2
         env:
@@ -40,8 +47,8 @@ jobs:
 
           # SSH into EC2 and deploy
           ssh -i ~/.ssh/private_key.pem -o StrictHostKeyChecking=no $USER@$HOST << EOF
-            cd /home/ubuntu/your_project
+            cd /home/ubuntu/backend
             git pull origin $BRANCH
             npm install
-            pm2 restart all  # Restart app using PM2
+            pm2 restart backend  # Restart only backend service
           EOF
