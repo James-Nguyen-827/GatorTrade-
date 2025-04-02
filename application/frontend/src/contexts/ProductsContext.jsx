@@ -27,7 +27,7 @@ export const ProductsProvider = ({ children }) => {
                 let url;
 
                 if (searchQuery.trim() !== '') {
-                    url = `${API_URL}/api/products/search?query=${encodeURIComponent(searchQuery)}`;
+                    url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}`;
                 } else if (selectedCategory !== 'all') {
                     url = `${API_URL}/api/products/category/${selectedCategory}`;
                 } else {
@@ -36,7 +36,7 @@ export const ProductsProvider = ({ children }) => {
 
                 const response = await fetch(url);
                 const data = await response.json();
-                setProducts(data);
+                setProducts(data.data);
                 setError(null);
             } catch (err) {
                 console.error('Error fetching products:', err);

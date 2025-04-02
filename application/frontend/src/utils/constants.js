@@ -1,4 +1,4 @@
-const API_URL = "http://3.84.157.161:3000";
+const API_URL = "http://54.167.203.244:3000";
 
 export {
     API_URL
