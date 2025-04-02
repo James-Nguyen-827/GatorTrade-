@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useCategories } from './CategoriesContext';
+import { API_URL } from '../utils/constants';
 
 const ProductsContext = createContext();
 
@@ -26,11 +27,11 @@ export const ProductsProvider = ({ children }) => {
                 let url;
 
                 if (searchQuery.trim() !== '') {
-                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/search?query=${encodeURIComponent(searchQuery)}`;
+                    url = `${API_URL}/api/products/search?query=${encodeURIComponent(searchQuery)}`;
                 } else if (selectedCategory !== 'all') {
-                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/category/${selectedCategory}`;
+                    url = `${API_URL}/api/products/category/${selectedCategory}`;
                 } else {
-                    url = `http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/products/`;
+                    url = `${API_URL}/api/products/`;
                 }
 
                 const response = await fetch(url);

@@ -29,7 +29,9 @@ const SortFilterPanel = ({ sortBy, filters, categories, selectedCategory, onSort
             <option value="101+">$101+</option>
           </select>
           
+          
           <select 
+            disabled
             className="form-select mb-2"
             value={filters.dateAdded}
             onChange={(e) => onFilterChange('dateAdded', e.target.value)}

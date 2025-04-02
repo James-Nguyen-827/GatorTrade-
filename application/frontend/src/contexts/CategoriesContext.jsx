@@ -23,7 +23,7 @@ export const CategoriesProvider = ({ children }) => {
             try {
                 setLoading(true);
                 // Replace this with your actual API call
-                const response = await fetch(`http://localhost:3001/proxy?url=http://3.84.157.161:3000/api/categories/`);
+                const response = await fetch(`${API_URL}/api/categories/`);
                 const data = await response.json();
 
                 console.log(data)
