@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { mockProducts } from "../../mocks/productsData";
+import { API_URL } from "../../utils/constants";
 
 function ProductPage() {
   const { id } = useParams();
@@ -14,12 +15,11 @@ function ProductPage() {
         // Simulating API delay
         await new Promise(resolve => setTimeout(resolve, 1000));
         
-        // In real implementation, this would be:
-        // const response = await fetch(`/api/products/${id}`);
-        // const data = await response.json();
+        const url = `${API_URL}/api/products/${id}`;
+        const response = await fetch(url);
+        const data = await response.json();
         
-        // Using mock data for now
-        setProduct(mockProducts[0]);
+        setProduct(data.data);
       } catch (error) {
         console.error("Error fetching product:", error);
       } finally {
@@ -91,7 +91,7 @@ function ProductPage() {
             <div className="col-md-6">
               <h4 className="fw-bold">Product Price:</h4>
               <p className="fs-5">
-                ${product.price.toFixed(2)}
+                ${product.price}
               </p>
             </div>
 
