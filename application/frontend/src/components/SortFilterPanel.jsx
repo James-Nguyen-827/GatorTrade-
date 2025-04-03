@@ -10,9 +10,6 @@ const SortFilterPanel = ({ sortBy, filters, categories, selectedCategory, onSort
           value={sortBy}
           onChange={onSortChange}
         >
-          <option value="latest">Latest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
           <option value="name">Name</option>
         </select>
 
@@ -20,26 +17,22 @@ const SortFilterPanel = ({ sortBy, filters, categories, selectedCategory, onSort
         <div className="mb-3">
           <select 
             className="form-select mb-2"
-            value={filters.price}
+            value={filters.price || 'all'}
             onChange={(e) => onFilterChange('price', e.target.value)}
           >
             <option value="all">Price (Any)</option>
-            <option value="0-50">$0-$50</option>
-            <option value="51-100">$51-$100</option>
-            <option value="101+">$101+</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
           </select>
-          
-          
+
           <select 
-            disabled
             className="form-select mb-2"
-            value={filters.dateAdded}
-            onChange={(e) => onFilterChange('dateAdded', e.target.value)}
+            value={filters.date || 'all'}
+            onChange={(e) => onFilterChange('date', e.target.value)}
           >
             <option value="all">Date Added (Any)</option>
-            <option value="today">Today</option>
-            <option value="this_week">This Week</option>
-            <option value="this_month">This Month</option>
+            <option value="date_asc">Date: Oldest First</option>
+            <option value="date_desc">Date: Newest First</option>
           </select>
 
           <select 

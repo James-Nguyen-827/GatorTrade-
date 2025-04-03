@@ -37,7 +37,7 @@ const Navbar = () => {
     return (
         <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
             <div className="container">
-                <a className="navbar-brand fw-semibold me-4" href="/">SFSU Marketplace</a>
+                <a className="navbar-brand fw-semibold me-4" href="/">GatorTrade</a>
 
                 {/* Search bar with integrated category dropdown */}
                 <div className="d-flex flex-grow-1 me-3">

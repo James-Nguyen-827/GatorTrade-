@@ -18,6 +18,8 @@ function ProductPage() {
         const url = `${API_URL}/api/products/${id}`;
         const response = await fetch(url);
         const data = await response.json();
+
+        console.log(url);
         
         setProduct(data.data);
       } catch (error) {

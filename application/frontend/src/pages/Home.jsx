@@ -14,7 +14,8 @@ function Home() {
         setFilters,
         setSortBy,
         searchQuery,
-        setSearchQuery
+        setSearchQuery,
+        productsData
     } = useProducts();
 
     const { categories, selectedCategory, updateCategory } = useCategories();
@@ -77,8 +78,8 @@ function Home() {
         <>
             {searchQuery && (
                 <h6 className="text-muted mb-3">
-                    Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'}
-                    {' '}for "{searchQuery}"
+                    Showing {productsData.count} {productsData.count === 1 ? 'result' : 'results'}
+                    {' '}out of {productsData.totalCount} for "{searchQuery}"
                 </h6>
             )}
             {filteredProducts.map(product => (
@@ -91,8 +92,9 @@ function Home() {
         <div className="container-fluid">
             {/* Course Title */}
             <div className="row">
-                <div className="col-12 text-center my-4">
-                    <h2 className="fw-bold">CSC 648/848 Spring 2025 Team 3</h2>
+                <div className="col-12 my-4">
+                    <p className="text-muted">CSC 648/848 Spring 2025 Team 3</p>
+                    <h1 className="fw-bold">SFSU-exclusive marketplace designed to buy and sell</h1>
                 </div>
             </div>
 
