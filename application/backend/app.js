@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
-const cors = require('cors');
+const logger = require("./config/logger");
+const cors = require("cors");
 const db = require("./config/db/db"); // Import the database object
 const categoryRoutes = require("./routes/categoryRoutes");
 const productRoutes = require("./routes/productRoutes");
@@ -21,17 +22,17 @@ app.get("/health", (req, res) => {
 
 async function initializeApp() {
     try {
-        console.log("🚀 Attempting database connection...");
+        logger.info("🚀 Attempting database connection...");
         await db.sequelize.authenticate(); // FIXED: Proper sequelize call
-        console.log("✅ Database connection established");
+        logger.info("✅ Database connection established");
 
         // Test database query
         const [result] = await db.sequelize.query("SELECT 1+1 AS result"); // FIXED
-        console.log("✅ Database test query result:", result);
+        logger.info("✅ Database test query result:", result);
 
         // Sync models with database (Optional: { force: true } resets tables)
         await db.sequelize.sync({ alter: true }); // Ensures tables are up to date
-        console.log("✅ Database synchronized");
+        logger.info("✅ Database synchronized");
 
         // Routes
         app.use("/api/categories", categoryRoutes);
@@ -50,7 +51,7 @@ async function initializeApp() {
 
         // Global error handling middleware
         app.use((err, req, res, next) => {
-            console.error("❌ Unhandled error:", err.stack);
+            logger.error("❌ Unhandled error:", err.stack);
             res.status(500).json({
                 status: "error",
                 message: "Internal server error",
@@ -60,30 +61,30 @@ async function initializeApp() {
         // Start server
         const PORT = process.env.PORT || 3000;
         const server = app.listen(PORT, () => {
-            console.log(`🚀 Server running on port ${PORT}`);
+            logger.info(`🚀 Server running on port ${PORT}`);
         });
 
         // Handle server errors
         server.on("error", (err) => {
-            console.error("❌ Server error:", err);
+            logger.error("❌ Server error:", err);
             if (err.code === "EADDRINUSE") {
-                console.error(`⚠️ Port ${PORT} is already in use`);
+                logger.error(`⚠️ Port ${PORT} is already in use`);
             }
         });
     } catch (error) {
-        console.error("❌ Initialization failed:", error);
+        logger.error("❌ Initialization failed:", error);
         process.exit(1);
     }
 }
 
 // Handle uncaught exceptions
 process.on("uncaughtException", (err) => {
-    console.error("❌ Uncaught Exception:", err);
+    logger.error("❌ Uncaught Exception:", err);
 });
 
 // Handle unhandled promise rejections
 process.on("unhandledRejection", (err) => {
-    console.error("❌ Unhandled Rejection:", err);
+    logger.error("❌ Unhandled Rejection:", err);
 });
 
 // Start application

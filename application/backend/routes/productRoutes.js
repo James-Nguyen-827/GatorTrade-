@@ -5,7 +5,7 @@ const {
     getAllProducts,
     getProductsByCategoryId,
     searchProduct,
-    getProductById
+    getProductById,
 } = require("../controllers/productController");
 
 router.get("/", getAllProducts);
