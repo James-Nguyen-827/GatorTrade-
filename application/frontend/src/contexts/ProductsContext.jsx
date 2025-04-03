@@ -8,8 +8,12 @@ export const ProductsProvider = ({ children }) => {
     const { selectedCategory } = useCategories();
 
     // State
-    const [products, setProducts] = useState([]);
-    const [filteredProducts, setFilteredProducts] = useState([]);
+    const [productsData, setProductsData] = useState({
+        data: [],
+        count: 0,
+        totalCount: 0,
+        searchQuery: ''
+    });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -17,31 +21,51 @@ export const ProductsProvider = ({ children }) => {
     const [sortBy, setSortBy] = useState('latest');
     const [filters, setFilters] = useState({
         price: 'all',
+        date: 'all'
     });
 
     // Fetch products whenever search or category changes
     useEffect(() => {
+        const constructProductsUrl = () => {
+            let url;
+
+            if (searchQuery.trim() !== '') { 
+                url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}`;
+            } else if (selectedCategory !== 'all') {
+                url = `${API_URL}/api/products/category/${selectedCategory}`;
+            } else {
+                url = `${API_URL}/api/products/`;
+            }
+
+
+            console.log(url);
+            
+            return url;
+        };
+
         const fetchProducts = async () => {
+            setLoading(true);
+            setError(null);
+            
             try {
-                setLoading(true);
-                let url;
-
-                if (searchQuery.trim() !== '') {
-                    url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}`;
-                } else if (selectedCategory !== 'all') {
-                    url = `${API_URL}/api/products/category/${selectedCategory}`;
-                } else {
-                    url = `${API_URL}/api/products/`;
-                }
-
+                const url = constructProductsUrl();
                 const response = await fetch(url);
+                
+                if (!response.ok) {
+                    console.error('Error fetching products:', response);
+                }
+                
                 const data = await response.json();
-                setProducts(data.data);
-                setError(null);
+                setProductsData(data); // Store the entire response
             } catch (err) {
                 console.error('Error fetching products:', err);
-                setError('Failed to load products.');
-                setProducts([]);
+                setError('Failed to load products. Please try again later.');
+                setProductsData({
+                    data: [],
+                    count: 0,
+                    totalCount: 0,
+                    searchQuery: ''
+                });
             } finally {
                 setLoading(false);
             }
@@ -52,48 +76,90 @@ export const ProductsProvider = ({ children }) => {
 
     // Local filtering and sorting
     useEffect(() => {
-        let result = [...products];
+        let result = [...productsData.data];
 
-        // Filter by price
-        if (filters.price !== 'all') {
-            switch (filters.price) {
-                case '0-50':
-                    result = result.filter(p => p.price <= 50);
-                    break;
-                case '51-100':
-                    result = result.filter(p => p.price > 50 && p.price <= 100);
-                    break;
-                case '101+':
-                    result = result.filter(p => p.price > 100);
-                    break;
-            }
-        }
+        // Skip processing if data is empty
+        if (result.length === 0) return;
 
-        // Sort
-        switch (sortBy) {
+        // Convert prices to numbers once
+        result = result.map(product => ({
+            ...product,
+            numericPrice: parseFloat(product.price)
+        }));
+
+        // Apply active sort
+        const activeSortType = filters.price !== 'all' ? filters.price : 
+                             filters.date !== 'all' ? filters.date :
+                             sortBy;
+
+        switch (activeSortType) {
             case 'price_asc':
-                result.sort((a, b) => a.price - b.price);
+                result.sort((a, b) => a.numericPrice - b.numericPrice);
                 break;
             case 'price_desc':
-                result.sort((a, b) => b.price - a.price);
+                result.sort((a, b) => b.numericPrice - a.numericPrice);
+                break;
+            case 'date_asc':
+                result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                break;
+            case 'date_desc':
+                result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
                 break;
             case 'name':
                 result.sort((a, b) => a.name.localeCompare(b.name));
                 break;
+            case 'latest':
+            default:
+                result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                break;
         }
 
-        setFilteredProducts(result);
-    }, [products, filters.price, sortBy]);
+        // Clean up temporary fields
+        result = result.map(({ numericPrice, ...product }) => product);
+
+        setProductsData(prevData => ({
+            ...prevData,
+            data: result
+        }));
+    }, [filters.price, filters.date, sortBy]); // Remove productsData.data from dependencies
+
+    // Add this new effect to handle URL updates
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        
+        // Update URL when search changes
+        if (searchQuery.trim() === '') {
+            params.delete('search');
+        } else {
+            params.set('search', searchQuery);
+        }
+
+        // Update the URL without reloading the page
+        const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', newUrl);
+    }, [searchQuery]);
+
+    // Add this effect to handle initial URL params
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const searchParam = params.get('search');
+        
+        // Only update search if it's different from current state
+        if (searchParam !== searchQuery) {
+            setSearchQuery(searchParam || '');
+        }
+    }, []);
 
     return (
         <ProductsContext.Provider value={{
-            products,
-            filteredProducts,
+            products: productsData.data,
+            filteredProducts: productsData.data,
             loading,
             error,
             sortBy,
             filters,
             searchQuery,
+            productsData,
             setFilters,
             setSortBy,
             setSearchQuery

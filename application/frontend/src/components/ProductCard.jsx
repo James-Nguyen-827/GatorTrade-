@@ -14,16 +14,16 @@ function ProductCard({ product }) {
             <div className="card shadow-sm">
                 <div className="row g-0">
                     {/* Left side - Image */}
-                    {/* <div className="col-md-3">
+                    <div className="col-md-3">
                         <div className="bg-light h-100" style={{ minHeight: '200px' }}>
                             <img 
-                                src={product.images?.[0] || '/placeholder.png'} 
+                                src={product.media[0].url || '/placeholder.png'} 
                                 className="w-100 h-100"
                                 alt={product.name}
                                 style={{ objectFit: 'cover' }}
                             />
                         </div>
-                    </div> */}
+                    </div>
                     
                     {/* Middle - Product Info */}
                     <div className="col-md-6 d-flex flex-column justify-content-center p-3">
