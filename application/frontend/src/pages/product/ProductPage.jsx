@@ -59,6 +59,10 @@ function ProductPage() {
     );
   }
 
+  // Extract category name safely
+  const categoryName = product.category?.name || 
+                      (typeof product.category === 'string' ? product.category : 'Uncategorized');
+
   return (
     <div className="container mt-4">
       <h1 className="mb-4">{product.name}</h1>
@@ -69,16 +73,34 @@ function ProductPage() {
 
           {/* Image Gallery */}
           <div className="row">
-            {[1, 2, 3].map((num) => (
-              <div key={num} className="col-md-4 mb-3">
-                <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: "200px", border: "1px solid #dee2e6", borderRadius: "4px" }}>
-                  <svg className="placeholder-image" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="64" height="64" fill="#dee2e6"/>
-                    <text x="50%" y="50%" fill="#6c757d" dominantBaseline="middle" textAnchor="middle">Image</text>
-                  </svg>
+            {product.media && product.media.length > 0 ? (
+              product.media.map((media, index) => (
+                <div key={index} className="col-md-4 mb-3">
+                  <img 
+                    src={media.url} 
+                    className="w-100 h-100"
+                    alt={`${product.name} - Image ${index + 1}`}
+                    style={{ 
+                      height: "200px", 
+                      objectFit: "cover",
+                      border: "1px solid #dee2e6", 
+                      borderRadius: "4px" 
+                    }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = '/placeholder.png';
+                    }}
+                  />
+                </div>
+              ))
+            ) : (
+              <div className="col-12 mb-3">
+                <div className="bg-light d-flex align-items-center justify-content-center" 
+                     style={{ height: "200px", border: "1px solid #dee2e6", borderRadius: "4px" }}>
+                  <span className="text-muted">No images available</span>
                 </div>
               </div>
-            ))}
+            )}
           </div>
 
           {/* Product Description */}
@@ -100,7 +122,7 @@ function ProductPage() {
             <div className="col-md-6">
               <h4 className="fw-bold">Product Category:</h4>
               <p className="fs-5">
-                {product.category}
+                {categoryName}
               </p>
             </div>
           </div>
