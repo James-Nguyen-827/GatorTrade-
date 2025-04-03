@@ -27,25 +27,20 @@ export const ProductsProvider = ({ children }) => {
     // Fetch products whenever search or category changes
     useEffect(() => {
         const constructProductsUrl = () => {
-            const baseUrl = `${API_URL}/api/products`;
-            
-            if (searchQuery.trim() !== '') {
-                const searchParams = new URLSearchParams({
-                    query: searchQuery
-                });
-                
-                if (selectedCategory !== 'all') {
-                    searchParams.append('categoryId', selectedCategory);
-                }
-                
-                return `${baseUrl}/search/all?${searchParams.toString()}`;
+            let url;
+
+            if (searchQuery.trim() !== '') { 
+                url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}`;
+            } else if (selectedCategory !== 'all') {
+                url = `${API_URL}/api/products/category/${selectedCategory}`;
+            } else {
+                url = `${API_URL}/api/products/`;
             }
+
+
+            console.log(url);
             
-            if (selectedCategory !== 'all') {
-                return `${baseUrl}/category/${selectedCategory}`;
-            }
-            
-            return baseUrl;
+            return url;
         };
 
         const fetchProducts = async () => {
@@ -82,6 +77,9 @@ export const ProductsProvider = ({ children }) => {
     // Local filtering and sorting
     useEffect(() => {
         let result = [...productsData.data];
+
+        // Skip processing if data is empty
+        if (result.length === 0) return;
 
         // Convert prices to numbers once
         result = result.map(product => ({
@@ -123,7 +121,34 @@ export const ProductsProvider = ({ children }) => {
             ...prevData,
             data: result
         }));
-    }, [productsData.data, filters.price, filters.date, sortBy]);
+    }, [filters.price, filters.date, sortBy]); // Remove productsData.data from dependencies
+
+    // Add this new effect to handle URL updates
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        
+        // Update URL when search changes
+        if (searchQuery.trim() === '') {
+            params.delete('search');
+        } else {
+            params.set('search', searchQuery);
+        }
+
+        // Update the URL without reloading the page
+        const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', newUrl);
+    }, [searchQuery]);
+
+    // Add this effect to handle initial URL params
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const searchParam = params.get('search');
+        
+        // Only update search if it's different from current state
+        if (searchParam !== searchQuery) {
+            setSearchQuery(searchParam || '');
+        }
+    }, []);
 
     return (
         <ProductsContext.Provider value={{

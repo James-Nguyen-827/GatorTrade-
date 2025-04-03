@@ -19,6 +19,10 @@ const Navbar = () => {
     }, [searchQuery]);
 
     const validateSearch = (value) => {
+        // Allow empty searches
+        if (value.trim() === '') return true;
+        
+        // For non-empty searches, validate alphanumeric
         const alphanumericRegex = /^[a-zA-Z0-9\s]{1,16}$/;
         return alphanumericRegex.test(value);
     };
