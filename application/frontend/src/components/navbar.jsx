@@ -1,27 +1,125 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCategories } from '../contexts/CategoriesContext';
+import { useProducts } from '../contexts/ProductsContext';
 import './navbar.css';
 
 const Navbar = () => {
+    const navigate = useNavigate();
+    const { categories, selectedCategory, updateCategory, loading } = useCategories();
+    const { searchQuery, setSearchQuery } = useProducts();
+
+    // Local input state for search bar (keeps typing reactive)
+    const [localSearch, setLocalSearch] = useState('');
+
+    // Sync local search bar with global search state
+    useEffect(() => {
+        setLocalSearch(searchQuery);
+    }, [searchQuery]);
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        // Update search state in context
+        setSearchQuery(localSearch);
+
+        // Update URL with search + category
+        const params = new URLSearchParams(window.location.search);
+        params.set('search', localSearch);
+        params.set('category', selectedCategory);
+        navigate(`/?${params.toString()}`);
+    };
+
+    // Get display name of selected category
+    const selectedCategoryName = 
+        categories.find(cat => String(cat.id) === String(selectedCategory))?.name || 'Select Category';
+
     return (
         <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
             <div className="container">
                 <a className="navbar-brand fw-semibold me-4" href="/">SFSU Marketplace</a>
-                <button className="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span className="navbar-toggler-icon"></span>
-                </button>
-                <div className="collapse navbar-collapse" id="navbarNav">
-                    <ul className="navbar-nav me-auto">
-                        <li className="nav-item px-1">
-                            <a className="nav-link rounded px-3" href="/">Home</a>
-                        </li>
 
-                        <li className="nav-item px-1">
-                            <a className="nav-link rounded px-3" href="/about">About</a>
-                        </li>
+                {/* Search bar with integrated category dropdown */}
+                <div className="d-flex flex-grow-1 me-3">
+                    <form className="input-group" onSubmit={handleSearch}>
+                        <button
+                            className="btn border dropdown-toggle border-end-0"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            style={{
+                                borderRadius: '50px 0 0 50px',
+                                borderColor: '#dee2e6',
+                                backgroundColor: 'white',
+                                color: '#6c757d'
+                            }}
+                        >
+                            {selectedCategoryName}
+                        </button>
 
+                        <ul className="dropdown-menu">
+                            <li>
+                                <button
+                                    className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
+                                    type="button"
+                                    onClick={() => updateCategory('all')}
+                                >
+                                    Category (Any)
+                                </button>
+                            </li>
+                            {loading ? (
+                                <li><span className="dropdown-item">Loading...</span></li>
+                            ) : (
+                                categories.map(category => (
+                                    <li key={category.id}>
+                                        <button
+                                            className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
+                                            type="button"
+                                            onClick={() => updateCategory(category.id)}
+                                        >
+                                            {category.name}
+                                        </button>
+                                    </li>
+                                ))
+                            )}
+                        </ul>
 
-                    </ul>
-                    <button className="btn btn-dark px-4 fw-500">Get started</button>
+                        <input
+                            type="search"
+                            className="form-control border-start-0 border-end-0"
+                            placeholder="Search (e.g. CSC 648 book)"
+                            aria-label="Search"
+                            value={localSearch}
+                            onChange={(e) => setLocalSearch(e.target.value)}
+                            style={{
+                                boxShadow: 'none',
+                                borderColor: '#dee2e6'
+                            }}
+                        />
+
+                        <button
+                            className="btn border border-start-0"
+                            type="submit"
+                            style={{
+                                borderRadius: '0 50px 50px 0',
+                                borderColor: '#dee2e6',
+                                backgroundColor: 'white',
+                                color: '#6c757d'
+                            }}
+                        >
+                            <i className="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+
+                {/* Right-side buttons */}
+                <div className="d-flex gap-2">
+                    <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }}>
+                        Post
+                    </button>
+                    <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }}>
+                        Login
+                    </button>
                 </div>
             </div>
         </nav>
