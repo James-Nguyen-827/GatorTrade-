@@ -1,5 +1,6 @@
 require("dotenv").config(); // Load environment variables
 const { Sequelize, DataTypes } = require("sequelize");
+const logger = require("../logger");
 
 // Load database configuration from environment variables
 const config = {
@@ -36,12 +37,12 @@ const sequelize = new Sequelize(
 sequelize
     .authenticate()
     .then(() =>
-        console.log(
+        logger.info(
             `✅ Successfully connected to database: ${config.database} at ${config.host}:${config.port}`
         )
     )
     .catch((err) => {
-        console.error("❌ Database connection error:", err);
+        logger.error("❌ Database connection error:", err);
         process.exit(1); // Exit if the database is not reachable
     });
 

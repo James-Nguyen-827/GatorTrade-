@@ -1,14 +1,22 @@
 const { Category } = require("../models"); // Import models
+const logger = require("../config/logger");
 
+/**
+ * Retrieves all categories from the database
+ * @async
+ * @function getAllCategories
+ * @returns {Promise<Array<Model>>} Promise that resolves with an array of category objects
+ * @throws {Error} If database query fails
+ */
 const CategoryService = {
     async getAllCategories() {
         try {
-            console.log("Fetching categories..."); // Debug log
+            logger.info("Fetching categories...");
             const categories = await Category.findAll();
-            console.log("Categories fetched:", categories); // Log fetched data
+            logger.info("Categories fetched:", categories); // Log fetched data
             return categories;
         } catch (error) {
-            console.error("Error fetching categories:", error);
+            logger.error("Error fetching categories:", error);
             throw error; // Rethrow error to be handled by the controller
         }
     },

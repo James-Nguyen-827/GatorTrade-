@@ -1,14 +1,22 @@
 const { User } = require("../models"); // Import models
+const logger = require("../config/logger");
 
+/**
+ * Retrieves all user records from the database
+ * @async
+ * @function getAllUsers
+ * @returns {Promise<Array<User>>} Array of user objects
+ * @throws {DatabaseError} If the database query fails
+ */
 const UserService = {
     async getAllUsers() {
         try {
-            console.log("Fetching messages..."); // Debug log
+            logger.info("Fetching messages..."); // Debug log
             const users = await User.findAll();
-            console.log("Users fetched:", users); // Log fetched data
+            logger.info("Users fetched:", users); // Log fetched data
             return users;
         } catch (error) {
-            console.error("Error fetching users:", error);
+            logger.error("Error fetching users:", error);
             throw error; // Rethrow error to be handled by the controller
         }
     },
