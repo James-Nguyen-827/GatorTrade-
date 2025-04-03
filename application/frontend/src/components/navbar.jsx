@@ -11,28 +11,41 @@ const Navbar = () => {
 
     // Local input state for search bar (keeps typing reactive)
     const [localSearch, setLocalSearch] = useState('');
+    const [isValid, setIsValid] = useState(true);
 
     // Sync local search bar with global search state
     useEffect(() => {
         setLocalSearch(searchQuery);
     }, [searchQuery]);
 
+    const validateSearch = (value) => {
+        const alphanumericRegex = /^[a-zA-Z0-9\s]{1,16}$/;
+        return alphanumericRegex.test(value);
+    };
+
     const handleSearch = (e) => {
         e.preventDefault();
-
-        // Update search state in context
+        if (!validateSearch(localSearch)) {
+            return;
+        }
+        
+        // If valid, proceed with search
         setSearchQuery(localSearch);
-
-        // Update URL with search + category
         const params = new URLSearchParams(window.location.search);
         params.set('search', localSearch);
         params.set('category', selectedCategory);
         navigate(`/?${params.toString()}`);
     };
 
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setLocalSearch(value);
+        setIsValid(validateSearch(value));
+    };
+
     // Get display name of selected category
     const selectedCategoryName = 
-        categories.find(cat => String(cat.id) === String(selectedCategory))?.name || 'Select Category';
+        categories.find(cat => String(cat.id) === String(selectedCategory))?.name || 'All';
 
     return (
         <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
@@ -41,74 +54,92 @@ const Navbar = () => {
 
                 {/* Search bar with integrated category dropdown */}
                 <div className="d-flex flex-grow-1 me-3">
-                    <form className="input-group" onSubmit={handleSearch}>
-                        <button
-                            className="btn border dropdown-toggle border-end-0"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            style={{
-                                borderRadius: '50px 0 0 50px',
-                                borderColor: '#dee2e6',
-                                backgroundColor: 'white',
-                                color: '#6c757d'
-                            }}
-                        >
-                            {selectedCategoryName}
-                        </button>
+                    <form className="input-group position-relative" onSubmit={handleSearch}>
+                        <div className="input-group">
+                            <button
+                                className="btn border dropdown-toggle border-end-0"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                style={{
+                                    borderRadius: '50px 0 0 50px',
+                                    borderColor: '#dee2e6',
+                                    backgroundColor: 'white',
+                                    color: '#6c757d'
+                                }}
+                            >
+                                {selectedCategoryName}
+                            </button>
 
-                        <ul className="dropdown-menu">
-                            <li>
-                                <button
-                                    className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
-                                    type="button"
-                                    onClick={() => updateCategory('all')}
-                                >
-                                    Category (Any)
-                                </button>
-                            </li>
-                            {loading ? (
-                                <li><span className="dropdown-item">Loading...</span></li>
-                            ) : (
-                                categories.map(category => (
-                                    <li key={category.id}>
-                                        <button
-                                            className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
-                                            type="button"
-                                            onClick={() => updateCategory(category.id)}
-                                        >
-                                            {category.name}
-                                        </button>
-                                    </li>
-                                ))
-                            )}
-                        </ul>
+                            <ul className="dropdown-menu">
+                                <li>
+                                    <button
+                                        className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
+                                        type="button"
+                                        onClick={() => updateCategory('all')}
+                                    >
+                                        All
+                                    </button>
+                                </li>
+                                {loading ? (
+                                    <li><span className="dropdown-item">Loading...</span></li>
+                                ) : (
+                                    categories.map(category => (
+                                        <li key={category.id}>
+                                            <button
+                                                className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
+                                                type="button"
+                                                onClick={() => updateCategory(category.id)}
+                                            >
+                                                {category.name}
+                                            </button>
+                                        </li>
+                                    ))
+                                )}
+                            </ul>
 
-                        <input
-                            type="search"
-                            className="form-control border-start-0 border-end-0"
-                            placeholder="Search (e.g. CSC 648 book)"
-                            aria-label="Search"
-                            value={localSearch}
-                            onChange={(e) => setLocalSearch(e.target.value)}
-                            style={{
-                                boxShadow: 'none',
-                                borderColor: '#dee2e6'
-                            }}
-                        />
+                            <input
+                                type="search"
+                                className="form-control border-start-0 border-end-0"
+                                placeholder="Search (e.g. CSC 648 book)"
+                                aria-label="Search"
+                                value={localSearch}
+                                onChange={handleSearchChange}
+                                style={{
+                                    boxShadow: 'none',
+                                    borderColor: '#dee2e6'
+                                }}
+                            />
 
-                        <button
-                            className="btn border border-start-0"
-                            type="submit"
-                            style={{
-                                borderRadius: '0 50px 50px 0',
-                                borderColor: '#dee2e6',
-                                backgroundColor: 'white',
-                                color: '#6c757d'
-                            }}
-                        >
-                            <i className="bi bi-search"></i>
-                        </button>
+                            <button
+                                className="btn border border-start-0"
+                                type="submit"
+                                style={{
+                                    borderRadius: '0 50px 50px 0',
+                                    borderColor: '#dee2e6',
+                                    backgroundColor: 'white',
+                                    color: '#6c757d'
+                                }}
+                            >
+                                <i className="bi bi-search"></i>
+                            </button>
+                        </div>
+                        
+                        {!isValid && localSearch && (
+                            <div 
+                                className="alert alert-danger py-2 w-100" 
+                                role="alert" 
+                                style={{ 
+                                    fontSize: '0.875rem',
+                                    position: 'absolute',
+                                    
+                                    top: '100%',
+                                    zIndex: 1000
+                                }}
+                            >
+                                Please enter 1-16 alphanumeric characters only
+                            </div>
+                        )}
                     </form>
                 </div>
 
