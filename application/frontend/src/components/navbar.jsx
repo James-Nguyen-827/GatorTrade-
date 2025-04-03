@@ -22,8 +22,11 @@ const Navbar = () => {
         // Allow empty searches
         if (value.trim() === '') return true;
         
-        // For non-empty searches, validate alphanumeric
-        const alphanumericRegex = /^[a-zA-Z0-9\s]{1,16}$/;
+        // Check for leading whitespace
+        if (value.startsWith(' ')) return false;
+        
+        // For non-empty searches, validate alphanumeric with max 40 chars
+        const alphanumericRegex = /^[a-zA-Z0-9][a-zA-Z0-9\s]{0,39}$/;
         return alphanumericRegex.test(value);
     };
 
@@ -136,12 +139,11 @@ const Navbar = () => {
                                 style={{ 
                                     fontSize: '0.875rem',
                                     position: 'absolute',
-                                    
                                     top: '100%',
                                     zIndex: 1000
                                 }}
                             >
-                                Please enter 1-16 alphanumeric characters only
+                                Please enter 1-40 alphanumeric characters only
                             </div>
                         )}
                     </form>
