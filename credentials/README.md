@@ -12,7 +12,7 @@
 3. SSH password or key: ec2-key-Team-3.pem
 5. Database URL or IP and port used: 3306
 6. Database username: admin
-7. Database password: CCSC-Team3-DB
+7. Database password: CSC-Team3-DB
 8. Database name: gatortrade-team3-db
 9. Instructions on how to use the above information.
    Note that all the SSH keys mentioned in the "List Of Authorized Keys For VM Access" file have been provided direct access to Server via SSH key. Just use the following command : "ssh ubuntu@3.87.28.46". Class CTO's ssh key is included in the file.
