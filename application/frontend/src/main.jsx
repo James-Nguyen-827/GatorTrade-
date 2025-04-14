@@ -14,7 +14,7 @@ import ManiyaProfile from "./pages/about/Maniya.jsx";
 import Navbar from "./components/navbar.jsx";
 
 import ProductPage from "./pages/product/ProductPage.jsx";
-
+import Dashboard from "./pages/dashboard/Dashboard.jsx";
 const root = document.getElementById("root");
 
 ReactDOM.createRoot(root).render(
@@ -33,6 +33,7 @@ ReactDOM.createRoot(root).render(
           <Route path="about/maniya-kohli" element={<ManiyaProfile />} />
 
           <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="dashboard" element={<Dashboard />} />
 
         </Routes>  
       </div>
