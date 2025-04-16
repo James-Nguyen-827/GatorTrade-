@@ -1,0 +1,54 @@
+name: Deploy to Server
+
+on:
+  push:
+    branches:
+      - dev
+      - staging
+      - main  # Runs on direct pushes to these branches
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+         
+      - name: Add server to known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H 3.87.28.46 >> ~/.ssh/known_hosts
+          
+      - name: SSH into Server and Deploy
+        run: |
+          # Extract the branch name based on the event type
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            BRANCH="${GITHUB_REF#refs/heads/}"
+          elif [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.pull_request.merged }}" == "true" ]]; then
+            BRANCH="${{ github.event.pull_request.head.ref }}"
+          fi
+          
+          echo "Deploying branch: $BRANCH"
+          
+          ssh ubuntu@3.87.28.46 <<EOF
+          set -e  # Stop on errors
+          cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03  # Navigate to the directory named after the branch
+          git pull origin $BRANCH  # Pull latest changes
+            # Check if package-lock.json changed before running npm install
+            if git diff --quiet HEAD@{1} HEAD package-lock.json; then
+              echo "Dependencies unchanged, skipping npm install"
+            else
+              echo "package-lock.json changed, running npm install"
+              npm ci
+            fi
+            cd /home/ubuntu/$BRANCH/csc648-sp25-03-team03/application/frontend  # Navigate to the frontend directory to build 
+            npm run build  # Build frontend
+            sudo systemctl restart nginx  # Restart Nginx to apply changes
+          EOF

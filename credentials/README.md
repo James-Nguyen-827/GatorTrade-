@@ -7,13 +7,13 @@
 
 # Below is a list of items required. Missing items will causes points to be deducted from multiple milestone submissions.
 
-1. Server URL or IP: http://3.87.28.46/
+1. Server URL or IP: http://54.211.146.162/
 2. SSH username: ubuntu
 3. SSH password or key: ec2-key-Team-3.pem
 5. Database URL or IP and port used: 3306
-6. Database username: team3_user
-7. Database password: CSC@Team3
-8. Database name: team3_BuyandSell
+6. Database username: admin
+7. Database password: CSC-Team3-DB
+8. Database name: gatortrade-team3-db
 9. Instructions on how to use the above information.
    Note that all the SSH keys mentioned in the "List Of Authorized Keys For VM Access" file have been provided direct access to Server via SSH key. Just use the following command : "ssh ubuntu@3.87.28.46". Class CTO's ssh key is included in the file.
 
