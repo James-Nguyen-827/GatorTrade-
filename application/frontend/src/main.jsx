@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router";
+import { CategoriesProvider } from './contexts/CategoriesContext';
+import { ProductsProvider } from "./contexts/ProductsContext.jsx";
 
 import About from "./pages/About.jsx";
 import Home from "./pages/Home.jsx";
@@ -11,24 +13,31 @@ import JamesProfile  from "./pages/about/James.jsx";
 import ManiyaProfile from "./pages/about/Maniya.jsx";
 import Navbar from "./components/navbar.jsx";
 
+import ProductPage from "./pages/product/ProductPage.jsx";
+import Dashboard from "./pages/dashboard/Dashboard.jsx";
 const root = document.getElementById("root");
 
 ReactDOM.createRoot(root).render(
   <BrowserRouter>
-    <Navbar/>
+    <CategoriesProvider>
+    <ProductsProvider>
+      <Navbar/>
+      <div className="container">
+        <Routes>
+          <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
+          <Route path="about/joshua-garcia" element={<JoshuaProfile />} />
+          <Route path="about/juan-mora" element={<JuanProfile />} />
+          <Route path="about/temuujin-otgonbayar" element={<TemuujinProfile />} />
+          <Route path="about/james-nguyen" element={<JamesProfile />} />
+          <Route path="about/maniya-kohli" element={<ManiyaProfile />} />
 
+          <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="dashboard" element={<Dashboard />} />
 
-    <div className="container">
-      <Routes>
-        <Route index element={<Home />} />
-        <Route path="about" element={<About />} />
-        <Route path="about/joshua-garcia" element={<JoshuaProfile />} />
-        <Route path="about/juan-mora" element={<JuanProfile />} />
-        <Route path="about/temuujin-otgonbayar" element={<TemuujinProfile />} />
-        <Route path="about/james-nguyen" element={<JamesProfile />} />
-        <Route path="about/maniya-kohli" element={<ManiyaProfile />} />
-      </Routes>  
-    </div>
-    
+        </Routes>  
+      </div>
+      </ProductsProvider>
+    </CategoriesProvider>
   </BrowserRouter>
 );
