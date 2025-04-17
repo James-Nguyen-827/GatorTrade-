@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import SortFilterPanel from '../components/SortFilterPanel';
-import ProductCard from '../components/ProductCard';
+import SortFilterPanel from '../components/home/SortFilterPanel';
+import ProductCard from '../components/home/ProductCard';
+
 import { useProducts } from '../contexts/ProductsContext';
 import { useCategories } from '../contexts/CategoriesContext';
 

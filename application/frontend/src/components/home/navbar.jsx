@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useCategories } from '../contexts/CategoriesContext';
-import { useProducts } from '../contexts/ProductsContext';
+import { useCategories } from '../../contexts/CategoriesContext';
+import { useProducts } from '../../contexts/ProductsContext';
 import './navbar.css';
 
 const Navbar = () => {
@@ -158,9 +158,11 @@ const Navbar = () => {
                 {/* Right-side buttons - only show on non-auth pages */}
                 {!isAuthPage && (
                     <div className="d-flex gap-2">
-                        <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }}>
+                        <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
                             Post
                         </button>
+
+
                         <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
                             Login
                         </button>

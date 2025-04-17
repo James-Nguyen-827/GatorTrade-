@@ -1,26 +1,41 @@
 import React, { useState } from 'react';
+import MessageModal from '../modals/MessageModal';
 
 const UserMessages = () => {
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [messageText, setMessageText] = useState('');
 
   // Mock data - replace with actual data from your backend
   const messages = [
     {
-      userName: 'User name',
-      message: 'User message about product...',
-      productImage: '/path/to/image.jpg'
+      userName: 'Sarah Chen',
+      message: 'Hi! I saw your Yamaha digital piano listing. Is it still available? I\'m interested in purchasing it.',
+      productImage: '/images/mocks/postMock.png'
     },
     {
-      userName: 'User name',
-      message: 'User message about product...',
-      productImage: '/path/to/image.jpg'
+      userName: 'Michael Rodriguez',
+      message: 'Hello! I\'m interested in your vintage record player. Could you tell me more about its condition and if you\'re willing to negotiate the price?',
+      productImage: '/images/mocks/postMock.png'
     },
     {
-      userName: 'User name',
-      message: 'User message about product...',
-      productImage: '/path/to/image.jpg'
+      userName: 'Emma Thompson',
+      message: 'The smart home security camera you listed - does it come with the mounting bracket? Also, what\'s the range of the motion detection?',
+      productImage: '/images/mocks/postMock.png'
+    },
+    {
+      userName: 'David Kim',
+      message: 'Hi there! I\'m very interested in your organic coffee subscription. Could you tell me which roasters you work with?',
+      productImage: '/images/mocks/postMock.png'
+    },
+    {
+      userName: 'Lisa Patel',
+      message: 'Is the portable Bluetooth speaker still available? I\'d like to know if it\'s waterproof and how long the battery lasts on a full charge.',
+      productImage: '/images/mocks/postMock.png'
+    },
+    {
+      userName: 'James Wilson',
+      message: 'Hello! I\'m interested in the handmade leather wallet. Could you share more photos of the interior? Also, what are the dimensions?',
+      productImage: '/images/mocks/postMock.png'
     }
   ];
 
@@ -32,87 +47,56 @@ const UserMessages = () => {
   const handleCloseModal = () => {
     setSelectedMessage(null);
     setShowModal(false);
-    setMessageText('');
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = (messageText) => {
     console.log('Sending message:', messageText);
     handleCloseModal();
   };
 
   return (
     <>
-      <div className="d-flex flex-column gap-3">
+      <div className="col-8">
         {messages.length === 0 ? (
           <div className="alert alert-info">
             You don't have any messages yet.
           </div>
         ) : (
-          messages.map((message, index) => (
-            <div key={index} className="card" onClick={() => handleMessageClick(message)}>
-              <div className="card-body">
-                <h5 className="card-title">{message.userName}</h5>
-                <p className="card-text text-muted">{message.message}</p>
+          <div className="row g-3">
+            {messages.map((message, index) => (
+              <div key={index} className="card" onClick={() => handleMessageClick(message)}>
+                <div className="card-body">
+                  <div className="row">
+                    <div className="col-10">
+                      <h5 className="card-title">{message.userName}</h5>
+                      <p className="card-text text-muted">{message.message}</p>
+                    </div>
+                    <div className="col-2 text-center">
+                      <img 
+                        src={message.productImage} 
+                        className="img-fluid"
+                        style={{ 
+                          width: '60px',
+                          height: '60px',
+                          objectFit: 'cover'
+                        }} 
+                        alt="Product"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
 
-      {/* Bootstrap Modal */}
       {showModal && selectedMessage && (
-        <div className="modal fade show d-block" tabIndex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title" id="messageModalLabel">Message</h5>
-                <button type="button" className="btn-close" onClick={handleCloseModal} aria-label="Close"></button>
-              </div>
-              
-              <div className="modal-body">
-                {/* User name */}
-                <div className="mb-3">
-                  <h6 className='text-end'>Bianca</h6>
-                </div>
-                
-                {/* Chat message */}
-                <div className="d-flex justify-content-end">
-                  <div className="bg-light rounded p-3 mb-4">
-                    {selectedMessage.message}
-                  </div>
-                </div>
-                
-                {/* Message input */}
-                <textarea
-                  className="form-control mb-4"
-                  placeholder='Send a message e.g. "Hey, I really liked your [yamaha digital piano] and would like to buy it!". Also include how to where to meet and how to contact.'
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                  rows={4}
-                />
-              </div>
-              
-              {/* Action buttons */}
-              <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={handleCloseModal}>
-                  Cancel
-                </button>
-                <button 
-                  className="btn btn-primary" 
-                  onClick={handleSendMessage}
-                  disabled={!messageText.trim()}
-                >
-                  Send
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      
-      {/* Modal backdrop */}
-      {showModal && (
-        <div className="modal-backdrop fade show"></div>
+        <MessageModal
+          message={selectedMessage}
+          onClose={handleCloseModal}
+          onSendMessage={handleSendMessage}
+        />
       )}
     </>
   );

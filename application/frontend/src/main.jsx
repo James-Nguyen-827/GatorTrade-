@@ -11,7 +11,7 @@ import JuanProfile from "./pages/about/Juan.jsx";
 import TemuujinProfile from "./pages/about/Temuujin.jsx";
 import JamesProfile  from "./pages/about/James.jsx";
 import ManiyaProfile from "./pages/about/Maniya.jsx";
-import Navbar from "./components/navbar.jsx";
+import Navbar from "./components/home/navbar.jsx";
 
 import ProductPage from "./pages/product/ProductPage.jsx";
 import Dashboard from "./pages/dashboard/Dashboard.jsx";
