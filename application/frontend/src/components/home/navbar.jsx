@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useCategories } from '../contexts/CategoriesContext';
-import { useProducts } from '../contexts/ProductsContext';
+import { useCategories } from '../../contexts/CategoriesContext';
+import { useProducts } from '../../contexts/ProductsContext';
 import './navbar.css';
 
 const Navbar = () => {
