@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useCategories } from '../../contexts/CategoriesContext';
 import UserProducts from '../../components/dashboard/UserProducts';
 import UserMessages from '../../components/dashboard/UserMessages';

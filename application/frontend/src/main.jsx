@@ -15,6 +15,8 @@ import Navbar from "./components/navbar.jsx";
 
 import ProductPage from "./pages/product/ProductPage.jsx";
 import Dashboard from "./pages/dashboard/Dashboard.jsx";
+import DashboardPost from "./pages/dashboard/DashboardPost.jsx";
+
 const root = document.getElementById("root");
 
 ReactDOM.createRoot(root).render(
@@ -34,6 +36,7 @@ ReactDOM.createRoot(root).render(
 
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard/post" element={<DashboardPost />} />
 
         </Routes>  
       </div>
