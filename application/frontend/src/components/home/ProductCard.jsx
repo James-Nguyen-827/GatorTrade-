@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCategories } from '../contexts/CategoriesContext';
+import { useCategories } from '../../contexts/CategoriesContext';
 
 function ProductCard({ product }) {
 
