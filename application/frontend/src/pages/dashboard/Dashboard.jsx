@@ -70,7 +70,7 @@ const Dashboard = () => {
       <div className="tab-content" id="dashboardTabsContent">
 
         <div 
-          className="tab-pane fade" 
+          className="tab-pane fade show active" 
           id="messages" 
           role="tabpanel" 
           aria-labelledby="messages-tab"
@@ -79,7 +79,7 @@ const Dashboard = () => {
         </div>
 
         <div 
-          className="tab-pane fade show active" 
+          className="tab-pane fade " 
           id="products" 
           role="tabpanel" 
           aria-labelledby="products-tab"

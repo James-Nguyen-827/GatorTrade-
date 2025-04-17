@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+import DeleteProductModal from '../modals/DeleteProductModal';
 
 const UserProducts = () => {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   // Mock data. TODO: replace with actual data
   const products = [
     {
@@ -40,6 +44,22 @@ const UserProducts = () => {
     }
   ];
 
+  const handleDeleteClick = (product) => {
+    setSelectedProduct(product);
+    setShowDeleteModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedProduct(null);
+    setShowDeleteModal(false);
+  };
+
+  const handleConfirmDelete = (productId) => {
+    console.log('Deleting product:', productId);
+    // TODO: Implement actual deletion logic. Do we want to show another modal to confirm the deletion?
+    handleCloseModal();
+  };
+
   return (
     <div className="col-8">
       {products.length === 0 ? (
@@ -47,7 +67,7 @@ const UserProducts = () => {
           You haven't posted any products yet.
         </div>
       ) : (
-        <div className="row g-3 ">
+        <div className="row g-3">
           {products.map((product) => (
             <div key={product.id} className="col-12">
               <div className="card">
@@ -73,7 +93,12 @@ const UserProducts = () => {
                     </div>
 
                     <div className="col-2 text-center">
-                      <button className="btn btn-danger btn-sm">Delete</button>
+                      <button 
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDeleteClick(product)}
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -81,6 +106,14 @@ const UserProducts = () => {
             </div>
           ))}
         </div>
+      )}
+
+      {showDeleteModal && selectedProduct && (
+        <DeleteProductModal
+          product={selectedProduct}
+          onClose={handleCloseModal}
+          onConfirm={handleConfirmDelete}
+        />
       )}
     </div>
   );
