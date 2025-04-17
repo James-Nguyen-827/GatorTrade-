@@ -16,23 +16,10 @@ const Dashboard = () => {
         <div className="col-12 col-md-8">
           {/* Bootstrap Tabs */}
           <ul className="nav nav-tabs" id="dashboardTabs" role="tablist">
-            <li className="nav-item" role="presentation">
+
+          <li className="nav-item" role="presentation">
               <button 
                 className="nav-link active" 
-                id="products-tab" 
-                data-bs-toggle="tab" 
-                data-bs-target="#products" 
-                type="button" 
-                role="tab" 
-                aria-controls="products" 
-                aria-selected="true"
-              >
-                My products
-              </button>
-            </li>
-            <li className="nav-item" role="presentation">
-              <button 
-                className="nav-link" 
                 id="messages-tab" 
                 data-bs-toggle="tab" 
                 data-bs-target="#messages" 
@@ -44,6 +31,22 @@ const Dashboard = () => {
                 Messages
               </button>
             </li>
+
+            <li className="nav-item" role="presentation">
+              <button 
+                className="nav-link " 
+                id="products-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#products" 
+                type="button" 
+                role="tab" 
+                aria-controls="products" 
+                aria-selected="true"
+              >
+                My products
+              </button>
+            </li>
+
           </ul>
         </div>
         <div className="col-12 col-md-4 d-flex justify-content-end align-items-end">
@@ -65,6 +68,16 @@ const Dashboard = () => {
 
       {/* Tab Content */}
       <div className="tab-content" id="dashboardTabsContent">
+
+        <div 
+          className="tab-pane fade" 
+          id="messages" 
+          role="tabpanel" 
+          aria-labelledby="messages-tab"
+        >
+          <UserMessages />
+        </div>
+
         <div 
           className="tab-pane fade show active" 
           id="products" 
@@ -74,14 +87,7 @@ const Dashboard = () => {
           <UserProducts />
         </div>
         
-        <div 
-          className="tab-pane fade" 
-          id="messages" 
-          role="tabpanel" 
-          aria-labelledby="messages-tab"
-        >
-          <UserMessages />
-        </div>
+
       </div>
     </div>
   );
