@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useCategories } from '../contexts/CategoriesContext';
 import { useProducts } from '../contexts/ProductsContext';
 import './navbar.css';
@@ -63,7 +63,7 @@ const Navbar = () => {
             <div className="container">
                 <a className="navbar-brand fw-semibold me-4" href="/">GatorTrade</a>
 
-                {/* Search bar with integrated category dropdown */}
+                {/* Search bar with integrated category dropdown - only show on non-auth pages */}
                 {!isAuthPage && (
                     <div className="d-flex flex-grow-1 me-3">
                         <form className="input-group position-relative" onSubmit={handleSearch}>
@@ -155,7 +155,7 @@ const Navbar = () => {
                     </div>
                 )}
 
-                {/* Right-side buttons */}
+                {/* Right-side buttons - only show on non-auth pages */}
                 {!isAuthPage && (
                     <div className="d-flex gap-2">
                         <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }}>

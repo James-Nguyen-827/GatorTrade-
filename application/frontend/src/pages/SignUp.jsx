@@ -1,14 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
 
 function SignUp() {
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: Add signup logic here
     navigate('/dashboard'); // Redirect to dashboard after successful signup
+  };
+
+  const togglePassword = () => {
+    setShowPassword(!showPassword);
   };
 
   return (
@@ -41,13 +46,23 @@ function SignUp() {
         <div className="login-field">
           <label htmlFor="password">Password<span className="required">*</span></label>
           <Link to="/forgot-password" className="forgot-link">Forgot your password?</Link>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter a secure password"
-            required
-          />
+          <div className="password-input-container">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              name="password"
+              placeholder="Enter a secure password"
+              required
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={togglePassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+            </button>
+          </div>
         </div>
 
         <div className="login-field checkbox-field">
