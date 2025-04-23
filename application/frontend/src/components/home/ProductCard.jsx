@@ -1,5 +1,24 @@
+/**
+ * Product Card Component
+ * 
+ * Reusable product display card with the following features:
+ * - Product image display
+ * - Product information (name, price, category)
+ * - Link to detailed product view
+ * 
+ * The component includes:
+ * - Image handling 
+ * - Price formatting
+ * - Category display
+ * - Hover effects
+ * - Link to product details
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React from 'react';
-import { useCategories } from '../contexts/CategoriesContext';
+import { useCategories } from '../../contexts/CategoriesContext';
 
 function ProductCard({ product }) {
 

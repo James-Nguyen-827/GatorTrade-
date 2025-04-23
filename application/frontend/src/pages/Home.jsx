@@ -1,6 +1,26 @@
+/**
+ * Home Page Component
+ * 
+ * Main landing page of the application that displays:
+ * - Product listings with sorting and filtering
+ * - Search functionality
+ * - Category navigation
+ * - Empty states and loading states
+ * 
+ * Features:
+ * - URL parameter synchronization with filters
+ * - Responsive product grid layout
+ * - Integration with Products and Categories contexts
+ * - Search results display
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useEffect } from 'react';
-import SortFilterPanel from '../components/SortFilterPanel';
-import ProductCard from '../components/ProductCard';
+import SortFilterPanel from '../components/home/SortFilterPanel';
+import ProductCard from '../components/home/ProductCard';
+
 import { useProducts } from '../contexts/ProductsContext';
 import { useCategories } from '../contexts/CategoriesContext';
 
