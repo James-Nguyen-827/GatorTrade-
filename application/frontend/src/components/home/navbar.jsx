@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useCategories } from '../../contexts/CategoriesContext';
 import { useProducts } from '../../contexts/ProductsContext';
+import { useAuth } from '../../contexts/AuthContext';
 import './navbar.css';
 
 const Navbar = () => {
@@ -9,10 +10,12 @@ const Navbar = () => {
     const location = useLocation();
     const { categories, selectedCategory, updateCategory, loading } = useCategories();
     const { searchQuery, setSearchQuery } = useProducts();
+    const { isAuthenticated, logout } = useAuth();
 
     // Local input state for search bar (keeps typing reactive)
     const [localSearch, setLocalSearch] = useState('');
     const [isValid, setIsValid] = useState(true);
+    const [showDropdown, setShowDropdown] = useState(false);
 
     // Check if we're on the login or signup page
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
@@ -52,6 +55,11 @@ const Navbar = () => {
         const value = e.target.value;
         setLocalSearch(value);
         setIsValid(validateSearch(value));
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate('/');
     };
 
     // Get display name of selected category
@@ -162,10 +170,31 @@ const Navbar = () => {
                             Post
                         </button>
 
-
-                        <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
-                            Login
-                        </button>
+                        {isAuthenticated ? (
+                            <div className="dropdown">
+                                <button 
+                                    className="btn btn-outline-secondary px-4" 
+                                    style={{ borderRadius: '50px' }}
+                                    onClick={() => setShowDropdown(!showDropdown)}
+                                >
+                                    Account
+                                </button>
+                                {showDropdown && (
+                                    <div className="dropdown-menu show" style={{ right: '0', left: 'auto' }}>
+                                        <button className="dropdown-item" onClick={() => navigate('/dashboard')}>
+                                            Dashboard
+                                        </button>
+                                        <button className="dropdown-item" onClick={handleLogout}>
+                                            Logout
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
+                                Login
+                            </button>
+                        )}
                     </div>
                 )}
             </div>
