@@ -2,20 +2,25 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 function Login() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const { login } = useAuth();
   
   const {
     register,
     handleSubmit,
     formState: { errors }
-  } = useForm();
+  } = useForm({
+    mode: 'onChange'
+  });
 
   const onSubmit = (data) => {
-    // TODO: Add login logic here
+    // TODO: Add actual login logic here
     console.log(data);
+    login(data); // Set the user as authenticated
     navigate('/dashboard');
   };
 
@@ -70,7 +75,11 @@ function Login() {
               <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
             </button>
           </div>
-          {errors.password && <div className="error-message">{errors.password.message}</div>}
+          {errors.password && (
+            <div className="error-message">
+              {errors.password.message}
+            </div>
+          )}
         </div>
 
         <button type="submit" className="login-btn">Log In</button>

@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 function SignUp() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const { login } = useAuth();
   
   const {
     register,
@@ -19,6 +21,13 @@ function SignUp() {
   const onSubmit = (data) => {
     // TODO: Add signup logic here
     console.log(data);
+    // Store user data when signing up
+    const userData = {
+      name: data.name,
+      email: data.email,
+      // Add any other user data you want to store
+    };
+    login(userData); // Set the user as authenticated after signup
     navigate('/dashboard');
   };
 
