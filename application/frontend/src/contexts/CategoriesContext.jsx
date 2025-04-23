@@ -1,6 +1,27 @@
+/**
+ * Categories Context
+ * 
+ * Global state management for product categories with the following features:
+ * - Category list management
+ * - Selected category state
+ * - URL synchronization with category selection
+ * - Loading and error states
+ * - API integration for category data
+ * 
+ * The context provides:
+ * - Category data fetching
+ * - Category selection management
+ * - URL parameter synchronization
+ * - Error handling
+ * - Loading state management
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../utils/constants';
+import { useNavigate } from 'react-router';
 
 const CategoriesContext = createContext();
 

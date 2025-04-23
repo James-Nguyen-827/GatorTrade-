@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import teamMembers from "../data/teamData";
 
 function About() {
+  
   return (
     <div className="container py-5">
       {/* Hero Section */}
