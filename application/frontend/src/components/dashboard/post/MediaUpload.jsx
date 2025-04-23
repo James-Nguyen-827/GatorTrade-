@@ -1,5 +1,36 @@
+/**
+ * Media Upload Component
+ * 
+ * Reusable media upload interface with the following features:
+ * - Image and video file upload support
+ * - File preview functionality
+ * - Multiple file upload handling
+ * 
+ *  
+ * The component includes:
+ * - Preview generation for uploaded files
+ * - File type validation
+ * - Maximum file limit enforcement
+ * - Responsive preview grid
+ * - Clean up of object URLs
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState } from 'react';
 
+/**
+ * Media Upload Component Props
+ * 
+ * @param {Object} props
+ * @param {string} props.type - Type of media to upload ('image' or 'video')
+ * @param {string} props.fieldName - Name of the form field for React Hook Form
+ * @param {Function} props.setValue - React Hook Form setValue function
+ * @param {Array} props.values - Current field values array
+ * @param {number} props.maxFiles - Maximum number of files allowed to upload
+ * @returns {JSX.Element} Media upload interface with preview functionality
+ */
 const MediaUpload = ({ type, fieldName, setValue, values, maxFiles }) => {
   const [previews, setPreviews] = useState([]);
 

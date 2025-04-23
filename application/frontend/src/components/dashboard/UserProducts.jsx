@@ -1,3 +1,14 @@
+/**
+ * User Products Component
+ * 
+ * Product management interface with the following features:
+ * - User's product listings display
+ * - Product management
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState } from 'react';
 import DeleteProductModal from '../modals/DeleteProductModal';
 

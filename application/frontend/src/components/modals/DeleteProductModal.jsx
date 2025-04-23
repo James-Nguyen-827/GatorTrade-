@@ -1,3 +1,20 @@
+/**
+ * Delete Product Modal Component
+ * 
+ * Confirmation dialog for product deletion with the following features:
+ * - Product deletion confirmation
+ * - Product name display
+ * 
+ * The component includes:
+ * - Confirmation message
+ * - Product name display
+ * - Action buttons
+ * - Error prevention through confirmation
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React from 'react';
 
 const DeleteProductModal = ({ product, onClose, onConfirm }) => {

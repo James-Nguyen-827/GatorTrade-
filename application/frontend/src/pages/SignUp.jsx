@@ -1,3 +1,22 @@
+/**
+ * Sign Up Page Component
+ * 
+ * Handles new user registration with the following features:
+ * - Name and SFSU email validation
+ * - Password creation with visibility toggle
+ * - Privacy policy agreement checkbox
+ * - Form validation using react-hook-form
+ * - Error message display
+ * - Navigation to dashboard upon successful signup
+ * - Link to login page for existing users
+ * 
+ * The component uses the AuthContext for managing authentication state
+ * and includes comprehensive client-side validation for all form fields.
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import '../components/login.css';

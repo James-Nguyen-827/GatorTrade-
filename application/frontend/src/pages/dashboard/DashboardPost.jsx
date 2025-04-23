@@ -1,3 +1,24 @@
+/**
+ * Dashboard Post Component
+ * 
+ * Product creation form with the following features:
+ * - Comprehensive form validation using Yup
+ * - Media upload support for images and videos
+ * - Category selection
+ * - Real-time validation feedback
+ * - Form state management using react-hook-form
+ * 
+ * The component includes:
+ * - Product details (name, description, price)
+ * - Category selection
+ * - Media upload with preview
+ * - Validation error handling
+ * - Submission state management
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
