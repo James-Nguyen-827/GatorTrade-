@@ -1,5 +1,23 @@
+/**
+ * User Messages Component
+ * 
+ * Message management interface with the following features:
+ * - Message list display
+ * - Message filtering
+ * 
+ * The component includes:
+ * - Message thread display
+ * - Unread message indicators
+ * - Message timestamps
+ * - Sender information
+ * - Message preview
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState } from 'react';
-import MessageModal from '../modals/MessageModal';
+import ViewMessageModal from '../modals/ViewMessageModal';
 
 const UserMessages = () => {
   const [selectedMessage, setSelectedMessage] = useState(null);
@@ -50,7 +68,6 @@ const UserMessages = () => {
   };
 
   const handleSendMessage = (messageText) => {
-    console.log('Sending message:', messageText);
     handleCloseModal();
   };
 
@@ -92,10 +109,9 @@ const UserMessages = () => {
       </div>
 
       {showModal && selectedMessage && (
-        <MessageModal
+        <ViewMessageModal
           message={selectedMessage}
           onClose={handleCloseModal}
-          onSendMessage={handleSendMessage}
         />
       )}
     </>

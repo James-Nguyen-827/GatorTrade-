@@ -1,3 +1,20 @@
+/**
+ * Authentication Context
+ * 
+ * Provides authentication state management throughout the application:
+ * - User authentication status
+ * - User data management
+ * - Login/logout functionality
+ * - Persistent authentication using localStorage
+ * 
+ * This context uses React's Context API to provide authentication
+ * state and methods to all child components. It also handles
+ * persistence of authentication state across page reloads.
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuthContext = createContext(null);

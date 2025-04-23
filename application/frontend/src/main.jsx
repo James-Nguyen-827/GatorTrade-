@@ -1,3 +1,19 @@
+/**
+ * Main Application Entry Point
+ * 
+ * This file serves as the root entry point for the React application. It sets up:
+ * - React DOM rendering
+ * - Browser routing
+ * - Global context providers (Auth, Categories, Products)
+ * - Application routes and navigation structure
+ * 
+ * The application follows a provider pattern where global state is managed through
+ * context providers that wrap the entire application.
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router";

@@ -1,3 +1,21 @@
+/**
+ * Login Page Component
+ * 
+ * Handles user authentication through a login form with the following features:
+ * - SFSU email validation
+ * - Password visibility toggle
+ * - Form validation using react-hook-form
+ * - Error message display
+ * - Navigation to dashboard upon successful login
+ * - Link to signup page for new users
+ * 
+ * The component uses the AuthContext for managing authentication state
+ * and includes client-side validation for email format and password length.
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import '../components/login.css';

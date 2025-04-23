@@ -1,19 +1,39 @@
+/**
+ * Product Page Component
+ * 
+ * Detailed product view page with the following features:
+ * - Product information display (name, description, price)
+ * - Image gallery with fallback handling
+ * - Category information display
+ * - Message seller functionality
+ * - Loading and error states
+ * 
+ * The component includes:
+ * - Responsive image gallery
+ * - Product details section
+ * - Message modal integration
+ * - Error handling for failed image loads
+ * - Loading skeleton UI
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import { useEffect, useState } from "react";
 import { API_URL } from "../../utils/constants";
 import { useParams } from "react-router";
+import ComposeMessageModal from "../../components/modals/ComposeMessageModal";
 
 function ProductPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     // Replace with real fetch logic
     const fetchProduct = async () => {
       try {
-        // Simulating API delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
         const url = `${API_URL}/api/products/${id}`;
         const response = await fetch(url);
         const data = await response.json();
@@ -30,6 +50,15 @@ function ProductPage() {
 
     fetchProduct();
   }, [id]);
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const handleSendMessage = (messageText) => {
+    console.log('Sending message:', messageText);
+    // TODO: Implement actual message sending logic
+  };
 
   if (loading) {
     return (
@@ -126,11 +155,21 @@ function ProductPage() {
             </div>
           </div>
 
-          <button className={`btn w-100 py-2 btn-primary`}>
+          <button 
+            className={`btn w-100 py-2 btn-primary`}
+            onClick={() => setShowModal(true)}
+          >
             Message seller
           </button>
         </div>
       </div>
+
+      {showModal && (
+        <ComposeMessageModal
+          onClose={handleCloseModal}
+          onSendMessage={handleSendMessage}
+        />
+      )}
     </div>
   );
 }

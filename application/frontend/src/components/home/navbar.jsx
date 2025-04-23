@@ -1,3 +1,24 @@
+/**
+ * Navigation Bar Component
+ * 
+ * Main navigation component with the following features:
+ * - Responsive navigation menu
+ * - User authentication status display
+ * - Search functionality
+ * - Category navigation
+ * - Mobile-friendly hamburger menu
+ * 
+ * The component includes:
+ * - Dynamic navigation links
+ * - User profile dropdown
+ * - Search bar integration
+ * - Responsive design
+ * - Authentication state integration
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useCategories } from '../../contexts/CategoriesContext';

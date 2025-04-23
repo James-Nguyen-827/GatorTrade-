@@ -1,3 +1,21 @@
+/**
+ * Dashboard Page Component
+ * 
+ * Main dashboard interface for authenticated users with the following features:
+ * - Tabbed interface for Messages and Products
+ * - Category filtering for products
+ * - Integration with CategoriesContext
+ * - Responsive layout with Bootstrap
+ * 
+ * The dashboard serves as a central hub for users to:
+ * - View and manage their product listings
+ * - Access their messages
+ * - Filter products by category
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
 import React from 'react';
 import { useCategories } from '../../contexts/CategoriesContext';
 import UserProducts from '../../components/dashboard/UserProducts';
