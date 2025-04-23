@@ -1,7 +1,6 @@
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { mockProducts } from "../../mocks/productsData";
 import { API_URL } from "../../utils/constants";
+import { useParams } from "react-router";
 
 function ProductPage() {
   const { id } = useParams();

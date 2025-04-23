@@ -1,0 +1,87 @@
+import React, { useEffect } from 'react';
+import { TextField, TextAreaField, NumberField, SelectField } from '../../forms';
+
+/**
+ * Form fields for creating/editing a product listing.
+ * Handles validation for product name and description length (max 255 chars).
+ * Integrates with React Hook Form for form state and validation.
+ * 
+ * @param {Object} props
+ * @param {Array<{value: string, label: string}>} props.categories - Product categories for dropdown
+ * @param {Function} props.register - React Hook Form register function
+ * @param {Object} props.errors - React Hook Form validation errors
+ * @param {Function} props.watch - React Hook Form watch function for field values
+ * @param {Function} props.setError - Function to set field errors
+ */
+const ProductFormFields = ({ categories, register, errors, watch, setError }) => {
+
+  // Watch for changes to these fields to provide real-time feedback
+  const productName = watch('productName');
+  const productDescription = watch('productDescription');
+  
+  // Create a reusable validation function
+  const validateFieldLength = (fieldName, value, maxLength) => {
+    if (value && value.length > maxLength) {
+      setError(fieldName, {
+        type: 'manual',
+        message: `${fieldName === 'productName' ? 'Product name' : 'Description'} cannot exceed ${maxLength} characters`
+      });
+      return true;
+    }
+    return false;
+  };
+  
+  // Set up real-time validation
+  useEffect(() => {
+    // Only validate the field that changed
+    if (productName !== undefined) {
+      validateFieldLength('productName', productName, 255);
+    }
+    if (productDescription !== undefined) {
+      validateFieldLength('productDescription', productDescription, 255);
+    }
+  }, [productName, productDescription, setError]);
+
+  return (
+    <>
+      <TextField
+        id="productName"
+        name="productName"
+        label="Product name*"
+        placeholder="Enter the product name (e.g. Software Engineering)"
+        register={register}
+        errors={errors}
+      />
+
+      <TextAreaField
+        id="productDescription"
+        name="productDescription"
+        label="Product description*"
+        placeholder="e.g. (software engineering book suggested in Dr. Petkovic's CSC 648 class.)"
+        register={register}
+        errors={errors}
+      />
+
+      <NumberField
+        id="productPrice"
+        name="productPrice"
+        label="Product Price*"
+        placeholder="43.29"
+        prefix="$"
+        register={register}
+        errors={errors}
+      />
+
+      <SelectField
+        id="productCategory"
+        name="productCategory"
+        label="Product Category*"
+        options={categories}
+        register={register}
+        errors={errors}
+      />
+    </>
+  );
+};
+
+export default ProductFormFields; 

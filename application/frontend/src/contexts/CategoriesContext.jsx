@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../utils/constants';
+import { useNavigate } from 'react-router';
 
 const CategoriesContext = createContext();
 

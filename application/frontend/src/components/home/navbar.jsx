@@ -1,0 +1,176 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useCategories } from '../../contexts/CategoriesContext';
+import { useProducts } from '../../contexts/ProductsContext';
+import './navbar.css';
+
+const Navbar = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { categories, selectedCategory, updateCategory, loading } = useCategories();
+    const { searchQuery, setSearchQuery } = useProducts();
+
+    // Local input state for search bar (keeps typing reactive)
+    const [localSearch, setLocalSearch] = useState('');
+    const [isValid, setIsValid] = useState(true);
+
+    // Check if we're on the login or signup page
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+
+    // Sync local search bar with global search state
+    useEffect(() => {
+        setLocalSearch(searchQuery);
+    }, [searchQuery]);
+
+    const validateSearch = (value) => {
+        // Allow empty searches
+        if (value.trim() === '') return true;
+        
+        // Check for leading whitespace
+        if (value.startsWith(' ')) return false;
+        
+        // For non-empty searches, validate alphanumeric with max 40 chars
+        const alphanumericRegex = /^[a-zA-Z0-9][a-zA-Z0-9\s]{0,39}$/;
+        return alphanumericRegex.test(value);
+    };
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (!validateSearch(localSearch)) {
+            return;
+        }
+        
+        // If valid, proceed with search
+        setSearchQuery(localSearch);
+        const params = new URLSearchParams(window.location.search);
+        params.set('search', localSearch);
+        params.set('category', selectedCategory);
+        navigate(`/?${params.toString()}`);
+    };
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setLocalSearch(value);
+        setIsValid(validateSearch(value));
+    };
+
+    // Get display name of selected category
+    const selectedCategoryName = 
+        categories.find(cat => String(cat.id) === String(selectedCategory))?.name || 'All';
+
+    return (
+        <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
+            <div className="container">
+                <a className="navbar-brand fw-semibold me-4" href="/">GatorTrade</a>
+
+                {/* Search bar with integrated category dropdown - only show on non-auth pages */}
+                {!isAuthPage && (
+                    <div className="d-flex flex-grow-1 me-3">
+                        <form className="input-group position-relative" onSubmit={handleSearch}>
+                            <div className="input-group">
+                                <button
+                                    className="btn border dropdown-toggle border-end-0"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    style={{
+                                        borderRadius: '50px 0 0 50px',
+                                        borderColor: '#dee2e6',
+                                        backgroundColor: 'white',
+                                        color: '#6c757d'
+                                    }}
+                                >
+                                    {selectedCategoryName}
+                                </button>
+
+                                <ul className="dropdown-menu">
+                                    <li>
+                                        <button
+                                            className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
+                                            type="button"
+                                            onClick={() => updateCategory('all')}
+                                        >
+                                            All
+                                        </button>
+                                    </li>
+                                    {loading ? (
+                                        <li><span className="dropdown-item">Loading...</span></li>
+                                    ) : (
+                                        categories.map(category => (
+                                            <li key={category.id}>
+                                                <button
+                                                    className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
+                                                    type="button"
+                                                    onClick={() => updateCategory(category.id)}
+                                                >
+                                                    {category.name}
+                                                </button>
+                                            </li>
+                                        ))
+                                    )}
+                                </ul>
+
+                                <input
+                                    type="search"
+                                    className="form-control border-start-0 border-end-0"
+                                    placeholder="Search (e.g. CSC 648 book)"
+                                    aria-label="Search"
+                                    value={localSearch}
+                                    onChange={handleSearchChange}
+                                    style={{
+                                        boxShadow: 'none',
+                                        borderColor: '#dee2e6'
+                                    }}
+                                />
+
+                                <button
+                                    className="btn border border-start-0"
+                                    type="submit"
+                                    style={{
+                                        borderRadius: '0 50px 50px 0',
+                                        borderColor: '#dee2e6',
+                                        backgroundColor: 'white',
+                                        color: '#6c757d'
+                                    }}
+                                >
+                                    <i className="bi bi-search"></i>
+                                </button>
+                            </div>
+                            
+                            {!isValid && localSearch && (
+                                <div 
+                                    className="alert alert-danger py-2 w-100" 
+                                    role="alert" 
+                                    style={{ 
+                                        fontSize: '0.875rem',
+                                        position: 'absolute',
+                                        top: '100%',
+                                        zIndex: 1000
+                                    }}
+                                >
+                                    Please enter 1-40 alphanumeric characters only
+                                </div>
+                            )}
+                        </form>
+                    </div>
+                )}
+
+                {/* Right-side buttons - only show on non-auth pages */}
+                {!isAuthPage && (
+                    <div className="d-flex gap-2">
+                        <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
+                            Post
+                        </button>
+
+
+                        <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
+                            Login
+                        </button>
+                    </div>
+                )}
+            </div>
+        </nav>
+    );
+};
+
+export default Navbar;
