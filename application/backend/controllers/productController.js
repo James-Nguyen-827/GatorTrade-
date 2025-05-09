@@ -92,6 +92,50 @@ const ProductController = {
             res.status(500).json({ error: "Internal server error" });
         }
     },
+
+    /**
+     * Create a product with media
+     * Validates required fields and calls the service to handle S3 upload and product creation.
+     *
+     * @param {Object} req - Request object
+     * @param {Object} res - Response object
+     */
+    async createProduct(req, res) {
+        const { name, description, price, categoryId } = req.body;
+        const media = req.files; // Files uploaded via 'media' field
+
+        // Validate required fields
+        if (
+            !name ||
+            !description ||
+            !price ||
+            !categoryId ||
+            !media ||
+            media.length === 0
+        ) {
+            return res
+                .status(400)
+                .json({
+                    error: "All fields are required. Ensure you upload media as well.",
+                });
+        }
+
+        try {
+            // Call the service to handle the creation of the product
+            const newProduct = await ProductService.createProduct({
+                name,
+                description,
+                price,
+                categoryId,
+                media,
+            });
+
+            return res.status(201).json(newProduct);
+        } catch (error) {
+            logger.error("Error creating product:", error);
+            return res.status(500).json({ error: error.message });
+        }
+    },
 };
 
 module.exports = ProductController;
