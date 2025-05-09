@@ -1,7 +1,9 @@
-const { Product, Category, Media } = require("../models");
+const { Product, Category, Media, User } = require("../models");
 const { Op } = require("sequelize");
 const logger = require("../config/logger");
 const { DEFAULT_LIMIT, DEFAULT_OFFSET } = require("../utils/constants");
+const { v4: uuidv4 } = require("uuid");
+const awsService = require("../utils/awsService");
 
 /**
  * Service layer for product-related operations
@@ -309,6 +311,92 @@ const ProductService = {
         } catch (error) {
             logger.error(`Error searching products:`, error);
             throw error;
+        }
+    },
+
+    /**
+     * Create a product and associated media files
+     *
+     * @param {Object} productData - Product and media details
+     * @returns {Object} - Created product
+     */
+
+    async createProduct({
+        name,
+        description,
+        price,
+        categoryId,
+        userId,
+        media,
+    }) {
+        try {
+            logger.info(`📦 Starting product creation for: ${name}`);
+
+            // Validate user
+            const user = await User.findByPk(userId);
+            if (!user) throw new Error("User not found for userId " + userId);
+
+            // Validate category
+            const category = await Category.findByPk(categoryId);
+            if (!category)
+                throw new Error(
+                    "Category not found for categoryId " + categoryId
+                );
+
+            // Pre-generate media IDs
+            const mediaWithIds = media.map((file) => ({
+                id: uuidv4(),
+                ...file,
+            }));
+
+            // Upload to S3 using media ID as key
+            const uploadedMedia = await Promise.all(
+                mediaWithIds.map((file) =>
+                    awsService
+                        .uploadFileToS3({
+                            file: file.buffer, // assuming file.buffer comes from multer or similar
+                            key: `product-media/${file.id}`,
+                            contentType: file.mimetype,
+                        })
+                        .then((url) => ({
+                            id: file.id,
+                            title: file.title,
+                            resolution: file.resolution,
+                            url,
+                            type: file.type,
+                        }))
+                )
+            );
+
+            // Create product
+            const product = await Product.create({
+                name,
+                description,
+                price,
+                categoryId,
+                userId,
+                status: "Pending",
+            });
+
+            // Save media with IDs and URLs
+            await Media.bulkCreate(
+                uploadedMedia.map((media) => ({
+                    id: media.id,
+                    productId: product.id,
+                    title: media.title,
+                    resolution: media.resolution,
+                    url: media.url,
+                    type: media.type,
+                }))
+            );
+
+            logger.info(
+                `✅ Product and media saved successfully with productId: ${product.id}`
+            );
+            return product;
+        } catch (error) {
+            logger.error(`❌ Product creation failed: ${error.message}`);
+            throw new Error(error.message);
         }
     },
 };

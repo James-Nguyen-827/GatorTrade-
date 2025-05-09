@@ -8,6 +8,7 @@ const productRoutes = require("./routes/productRoutes");
 const messageRouts = require("./routes/messageRoutes");
 const userRoutes = require("./routes/userRoutes");
 const mediaRoutes = require("./routes/mediaRoutes");
+const { testS3Connection } = require("./config/awsConfig");
 
 const app = express();
 
@@ -33,6 +34,11 @@ async function initializeApp() {
         // Sync models with database (Optional: { force: true } resets tables)
         await db.sequelize.sync({ alter: true }); // Ensures tables are up to date
         logger.info("✅ Database synchronized");
+
+        logger.info("Testing AWS S3 connection...");
+        const res = await testS3Connection(); // Call the test function
+        logger.info(res); // Log the success message
+        await testS3Connection();
 
         // Routes
         app.use("/api/categories", categoryRoutes);
