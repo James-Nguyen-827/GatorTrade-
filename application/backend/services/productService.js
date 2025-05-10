@@ -1,9 +1,13 @@
 const { Product, Category, Media, User } = require("../models");
+const { sequelize } = require("../models"); // Import the sequelize instance from models
 const { Op } = require("sequelize");
 const logger = require("../config/logger");
 const { DEFAULT_LIMIT, DEFAULT_OFFSET } = require("../utils/constants");
 const { v4: uuidv4 } = require("uuid");
 const awsService = require("../utils/awsService");
+const sharp = require("sharp");
+const ffmpeg = require("fluent-ffmpeg"); // Install this for video resolution extraction
+const streamifier = require("streamifier"); // Install this to convert buffer to stream
 
 /**
  * Service layer for product-related operations
@@ -329,73 +333,159 @@ const ProductService = {
         userId,
         media,
     }) {
+        const transaction = await sequelize.transaction();
         try {
             logger.info(`📦 Starting product creation for: ${name}`);
 
-            // Validate user
+            // Validate user and category
             const user = await User.findByPk(userId);
             if (!user) throw new Error("User not found for userId " + userId);
 
-            // Validate category
             const category = await Category.findByPk(categoryId);
             if (!category)
                 throw new Error(
                     "Category not found for categoryId " + categoryId
                 );
 
-            // Pre-generate media IDs
-            const mediaWithIds = media.map((file) => ({
-                id: uuidv4(),
-                ...file,
-            }));
-
-            // Upload to S3 using media ID as key
-            const uploadedMedia = await Promise.all(
-                mediaWithIds.map((file) =>
-                    awsService
-                        .uploadFileToS3({
-                            file: file.buffer, // assuming file.buffer comes from multer or similar
-                            key: `product-media/${file.id}`,
-                            contentType: file.mimetype,
-                        })
-                        .then((url) => ({
-                            id: file.id,
-                            title: file.title,
-                            resolution: file.resolution,
-                            url,
-                            type: file.type,
-                        }))
-                )
+            // Step 1: Create product
+            const product = await Product.create(
+                {
+                    name,
+                    description,
+                    price,
+                    categoryId,
+                    userId,
+                    status: "Pending",
+                },
+                { transaction }
             );
 
-            // Create product
-            const product = await Product.create({
-                name,
-                description,
-                price,
-                categoryId,
-                userId,
-                status: "Pending",
-            });
+            const uploadedMedia = [];
 
-            // Save media with IDs and URLs
-            await Media.bulkCreate(
-                uploadedMedia.map((media) => ({
-                    id: media.id,
-                    productId: product.id,
-                    title: media.title,
-                    resolution: media.resolution,
-                    url: media.url,
-                    type: media.type,
-                }))
-            );
+            // Step 2: For each media, insert DB record first (to get mediaId), then upload to S3
+            for (const file of media) {
+                let resolution = null;
+                const fileType = file.mimetype.includes("image")
+                    ? "Photo"
+                    : "Video";
 
+                if (fileType === "Photo") {
+                    // Handle image resolution using sharp
+                    const metadata = await sharp(file.buffer).metadata();
+                    resolution = `${metadata.width}x${metadata.height}`;
+                } else if (fileType === "Video") {
+                    // Handle video resolution using ffmpeg (e.g., for MP4)
+                    resolution = await new Promise((resolve, reject) => {
+                        // Convert the buffer to a readable stream
+                        const videoStream = streamifier.createReadStream(
+                            file.buffer
+                        );
+
+                        ffmpeg()
+                            .input(videoStream) // Pass the stream to ffmpeg
+                            .inputFormat("mp4") // Specify the format (e.g., MP4)
+                            .ffprobe((err, metadata) => {
+                                if (err) return reject(err);
+                                const videoStream = metadata.streams.find(
+                                    (stream) => stream.codec_type === "video"
+                                );
+                                resolve(
+                                    `${videoStream.width}x${videoStream.height}`
+                                );
+                            });
+                    });
+                }
+
+                // Insert empty media record to get auto-incremented ID
+                const mediaRecord = await Media.create(
+                    {
+                        productId: product.id,
+                        title: file.originalname,
+                        resolution,
+                        url: "", // Temporary placeholder
+                        type: fileType,
+                    },
+                    { transaction }
+                );
+
+                // Step 3: Upload to S3 with proper key
+                const s3Key = `Product ID - ${product.id}/Media ID- ${mediaRecord.id}__${file.originalname}`;
+                const url = await awsService.uploadFileToS3({
+                    file: file.buffer,
+                    key: s3Key,
+                    contentType: file.mimetype,
+                });
+
+                // Step 4: Update media record with URL
+                mediaRecord.url = url;
+                await mediaRecord.save({ transaction });
+
+                uploadedMedia.push(mediaRecord);
+            }
+
+            await transaction.commit();
             logger.info(
                 `✅ Product and media saved successfully with productId: ${product.id}`
             );
             return product;
         } catch (error) {
+            await transaction.rollback();
             logger.error(`❌ Product creation failed: ${error.message}`);
+            throw new Error(error.message);
+        }
+    },
+
+    /**
+     * Deletes a product and all its associated media from the database and S3.
+     *
+     * This includes:
+     * - Verifying the product exists
+     * - Fetching all media related to the product
+     * - Deleting media files from S3
+     * - Removing media records from the database
+     * - Finally, deleting the product record
+     *
+     * @param {number} productId - The ID of the product to be deleted
+     * @throws {Error} If the product is not found or any operation fails
+     */
+    async deleteProductById(productId) {
+        const transaction = await sequelize.transaction();
+        try {
+            logger.info(`🗑️ Starting product deletion for ID: ${productId}`);
+
+            // Step 1: Check if the product exists
+            const product = await Product.findByPk(productId, { transaction });
+            if (!product) {
+                throw new Error(`Product not found with ID: ${productId}`);
+            }
+
+            // Step 2: Get all associated media for the product
+            const mediaList = await Media.findAll({
+                where: { productId },
+                transaction,
+            });
+
+            // Step 3: Delete each media from S3 and database
+            for (const media of mediaList) {
+                const s3Key = `Product ID - ${product.id}/Media ID- ${media.id}__${media.title}`;
+
+                // Delete file from S3
+                await awsService.deleteFileFromS3(s3Key);
+
+                // Delete media record
+                await media.destroy({ transaction });
+            }
+
+            // Step 4: Delete the product
+            await product.destroy({ transaction });
+
+            await transaction.commit();
+            logger.info(
+                `✅ Product and all media deleted for ID: ${productId}`
+            );
+        } catch (error) {
+            await transaction.rollback();
+            logger.error(`❌ Failed to delete product: ${error.message}`);
             throw new Error(error.message);
         }
     },
