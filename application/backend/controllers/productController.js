@@ -101,32 +101,34 @@ const ProductController = {
      * @param {Object} res - Response object
      */
     async createProduct(req, res) {
-        const { name, description, price, categoryId } = req.body;
-        const media = req.files; // Files uploaded via 'media' field
+        const { name, description, price, categoryId, userId } = req.body;
+
+        // const media_files = media.file; // Files uploaded via 'media' field
+        const media = req.files;
 
         // Validate required fields
         if (
             !name ||
             !description ||
             !price ||
+            !userId ||
             !categoryId ||
             !media ||
             media.length === 0
         ) {
-            return res
-                .status(400)
-                .json({
-                    error: "All fields are required. Ensure you upload media as well.",
-                });
+            return res.status(400).json({
+                error: "All fields are required. Ensure you upload media as well.",
+            });
         }
 
         try {
             // Call the service to handle the creation of the product
-            const newProduct = await ProductService.createProduct({
+            const newProduct = await productService.createProduct({
                 name,
                 description,
                 price,
                 categoryId,
+                userId,
                 media,
             });
 
@@ -134,6 +136,43 @@ const ProductController = {
         } catch (error) {
             logger.error("Error creating product:", error);
             return res.status(500).json({ error: error.message });
+        }
+    },
+
+    /**
+     * Controller: Handles HTTP DELETE request to remove a product and its media.
+     *
+     * Route: DELETE /products/:productId
+     *
+     * Calls the service layer to:
+     * - Validate the product ID
+     * - Delete all associated media and the product itself
+     *
+     * @param {object} req - Express request object
+     * @param {object} res - Express response object
+     * @returns {object} HTTP 200 on success, or 400/500 on failure
+     */
+    async deleteProductById(req, res) {
+        const { productId } = req.params;
+
+        try {
+            if (!productId) {
+                return res
+                    .status(400)
+                    .json({ error: "Product ID is required" });
+            }
+
+            await productService.deleteProductById(productId);
+
+            return res.status(200).json({
+                message: `Product with ID ${productId} deleted successfully.`,
+            });
+        } catch (error) {
+            logger.error(`Controller Error: ${error.message}`);
+            return res.status(500).json({
+                error: "Failed to delete product",
+                details: error.message,
+            });
         }
     },
 };

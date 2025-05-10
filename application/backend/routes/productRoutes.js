@@ -1,5 +1,6 @@
 // routes/categoryRoutes.js
 const express = require("express");
+const multer = require("multer");
 const router = express.Router();
 const {
     getAllProducts,
@@ -7,11 +8,19 @@ const {
     searchProduct,
     getProductById,
     createProduct,
+    deleteProductById,
 } = require("../controllers/productController");
+
+// Use memory storage for file handling (you can use disk storage as well)
+const storage = multer.memoryStorage(); // This stores the file in memory
+const upload = multer({ storage });
 
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
-router.get("/category/:categoryId", getProductsByCategoryId); // ✅ Renamed route
+router.get("/category/:categoryId", getProductsByCategoryId);
 router.get("/search/all", searchProduct);
-router.post("/", createProduct);
+// 'media' is the key in the form-data used to send the files
+router.post("/", upload.array("media"), createProduct);
+router.delete("/:productId", deleteProductById);
+
 module.exports = router;
