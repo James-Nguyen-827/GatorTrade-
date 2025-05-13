@@ -75,13 +75,6 @@ function ProductCard({ product }) {
                             >
                                 View More
                             </button>
-
-                            <button 
-                                className="btn btn-outline-primary"
-                                onClick={() => window.location.href = `/product/${product.id}`}
-                            >
-                                Message Seller
-                            </button>
                         </div>
                     </div>
                 </div>
