@@ -113,7 +113,6 @@ function Home() {
             {/* Course Title */}
             <div className="row">
                 <div className="col-12 my-4">
-                    <p className="text-muted">CSC 648/848 Spring 2025 Team 3</p>
                     <h1 className="fw-bold">SFSU-exclusive marketplace designed to buy and sell</h1>
                 </div>
             </div>
