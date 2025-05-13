@@ -91,7 +91,6 @@ function SignUp() {
 
         <div className="login-field">
           <label htmlFor="password">Password<span className="required">*</span></label>
-          <Link to="/forgot-password" className="forgot-link">Forgot your password?</Link>
           <div className="password-input-container">
             <input
               type={showPassword ? "text" : "password"}
