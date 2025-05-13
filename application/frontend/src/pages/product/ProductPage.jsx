@@ -22,13 +22,13 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../../utils/constants";
 import { useParams } from "react-router";
-import ComposeMessageModal from "../../components/modals/ComposeMessageModal";
 
 function ProductPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [messageText, setMessageText] = useState("");
+  const [messageSent, setMessageSent] = useState(false);
 
   useEffect(() => {
     // Replace with real fetch logic
@@ -51,12 +51,9 @@ function ProductPage() {
     fetchProduct();
   }, [id]);
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
-
-  const handleSendMessage = (messageText) => {
+  const handleSendMessage = () => {
     console.log('Sending message:', messageText);
+    setMessageSent(true);
     // TODO: Implement actual message sending logic
   };
 
@@ -155,21 +152,33 @@ function ProductPage() {
             </div>
           </div>
 
-          <button 
-            className={`btn w-100 py-2 btn-primary`}
-            onClick={() => setShowModal(true)}
-          >
-            Message seller
-          </button>
+          {/* Inline message field (text area + send button) */}
+          <div className="mt-4">
+            <h5>Send a message to the seller:</h5>
+            {messageSent ? (
+              <div className="alert alert-success">Message sent!</div>
+            ) : (
+              <>
+                <textarea
+                  className="form-control mb-2"
+                  placeholder="Type your message here..."
+                  value={messageText}
+                  onChange={e => setMessageText(e.target.value)}
+                  rows={4}
+                  maxLength={255}
+                />
+                <button
+                  className="btn btn-primary"
+                  onClick={handleSendMessage}
+                  disabled={!messageText.trim()}
+                >
+                  Send
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
-
-      {showModal && (
-        <ComposeMessageModal
-          onClose={handleCloseModal}
-          onSendMessage={handleSendMessage}
-        />
-      )}
     </div>
   );
 }
