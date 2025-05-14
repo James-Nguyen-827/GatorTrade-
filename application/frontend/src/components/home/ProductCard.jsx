@@ -59,11 +59,15 @@ function ProductCard({ product }) {
                     <div className="col-md-3 d-flex flex-column justify-content-center align-items-center p-3">
                         <h4 className="mb-3">${product.price}</h4>
                         <div className="d-grid w-100 gap-2">
-                            <button 
-                                className="btn btn-outline-primary"
-                                onClick={() => window.location.href = `/product/${product.id}`}>
-                                Details
-                            </button>
+                        <a 
+                            href={`/product/${product.id}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="btn btn-outline-primary"
+                            >
+                            Details
+                            </a>
+
                         </div>
                     </div>
                 </div>
