@@ -9,6 +9,7 @@ const {
     getProductById,
     createProduct,
     deleteProductById,
+    getProductsByUserId,
 } = require("../controllers/productController");
 
 // Use memory storage for file handling (you can use disk storage as well)
@@ -22,5 +23,6 @@ router.get("/search/all", searchProduct);
 // 'media' is the key in the form-data used to send the files
 router.post("/", upload.array("media"), createProduct);
 router.delete("/:productId", deleteProductById);
+router.get("/user/:userId", getProductsByUserId);
 
 module.exports = router;

@@ -161,6 +161,73 @@ const ProductService = {
     },
 
     /**
+     * Fetches all products belonging to a specific user, with optional pagination.
+     * Enhances each product with its associated media and category information.
+     *
+     * @param {string|number} userId - ID of the user whose products are to be fetched
+     * @param {Object} options - Pagination options
+     * @param {number} [options.limit] - Maximum number of products to return
+     * @param {number} [options.offset] - Number of products to skip for pagination
+     * @returns {Object} An object containing the product data, current page count, and total product count
+     */
+    async getProductsByUserId(userId, { limit, offset } = {}) {
+        try {
+            logger.info(`Fetching products by user id ${userId}...`);
+
+            const where = { userId };
+
+            // Fetch products with pagination and sort by creation date (newest first)
+            const products = await Product.findAll({
+                where,
+                limit: Number(limit),
+                offset: Number(offset),
+                order: [["createdAt", "DESC"]],
+            });
+
+            // Enhance each product with associated media and category data
+            const enhancedProducts = await Promise.all(
+                products.map(async (product) => {
+                    // Convert Sequelize model instance to plain JS object
+                    const plainProduct = product.get({ plain: true });
+
+                    // Fetch all media files linked to this product
+                    plainProduct.media = await Media.findAll({
+                        where: { productId: plainProduct.id },
+                        attributes: ["id", "url", "type"],
+                        raw: true,
+                    });
+
+                    // Fetch the category the product belongs to
+                    plainProduct.category = await Category.findByPk(
+                        plainProduct.categoryId,
+                        {
+                            attributes: ["id", "name"],
+                            raw: true,
+                        }
+                    );
+
+                    return plainProduct;
+                })
+            );
+
+            // Count total number of products this user has (for pagination)
+            const totalCount = await Product.count({ where });
+
+            return {
+                data: enhancedProducts, // Paginated + enriched product list
+                count: enhancedProducts.length, // Number of products returned in this call
+                totalCount, // Total products owned by user
+            };
+        } catch (error) {
+            logger.error(
+                `Error fetching products for userId = ${userId}`,
+                error
+            );
+            throw error;
+        }
+    },
+
+    /**
      * Retrieves a single product by ID
      * @async
      * @param {number} id Product ID
