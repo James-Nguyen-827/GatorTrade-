@@ -18,15 +18,20 @@
 
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import apiClient from '../utils/apiClient';
+import '../components/login.css';
 
 function Login() {
+  // Navigation and state management hooks
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const { login } = useAuth();
   
+  // Form handling with react-hook-form
   const {
     register,
     handleSubmit,
@@ -35,13 +40,28 @@ function Login() {
     mode: 'onChange'
   });
 
-  const onSubmit = (data) => {
-    // TODO: Add actual login logic here
-    console.log(data);
-    login(data); // Set the user as authenticated
-    navigate('/dashboard');
+  // Handle form submission and user authentication
+  const onSubmit = async (data) => {
+    try {
+      setIsLoading(true);
+      setError('');
+      
+      const response = await apiClient.post('/api/users/login', {
+        email: data.email,
+        password: data.password
+      });
+
+      login(response.data.user);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error(err);
+      setError(err.error || 'Invalid email or password');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  // Toggle password visibility
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -51,6 +71,9 @@ function Login() {
       <form className="login-form" onSubmit={handleSubmit(onSubmit)}>
         <h1 className="login-title">GatorTrade Login</h1>
         
+        {error && <div className="error-message global-error">{error}</div>}
+        
+        {/* SFSU email input with domain validation */}
         <div className="login-field">
           <label htmlFor="email">Email<span className="required">*</span></label>
           <input
@@ -68,6 +91,7 @@ function Login() {
           {errors.email && <div className="error-message">{errors.email.message}</div>}
         </div>
 
+        {/* Password input with visibility toggle */}
         <div className="login-field">
           <label htmlFor="password">Password<span className="required">*</span></label>
           <Link to="/forgot-password" className="forgot-link">Forgot your password?</Link>
@@ -77,11 +101,7 @@ function Login() {
               id="password"
               placeholder="Enter your password (8 or more characters)"
               {...register("password", {
-                required: "Password is required",
-                minLength: {
-                  value: 8,
-                  message: "Password must be at least 8 characters"
-                }
+                required: "Password is required"
               })}
             />
             <button
@@ -100,8 +120,16 @@ function Login() {
           )}
         </div>
 
-        <button type="submit" className="login-btn">Log In</button>
+        {/* Submit button with loading state */}
+        <button 
+          type="submit" 
+          className="login-btn"
+          disabled={isLoading}
+        >
+          {isLoading ? 'Logging in...' : 'Log In'}
+        </button>
         
+        {/* Signup link for new users */}
         <div className="signup-link">
           Don't have an account? <Link to="/signup">Sign up here</Link>
         </div>
