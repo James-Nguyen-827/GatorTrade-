@@ -71,7 +71,7 @@ function ProductCard({ product }) {
                         <div className="d-grid w-100 gap-2">
                             <button 
                                 className="btn btn-outline-primary"
-                                onClick={() => window.location.href = `/product/${product.id}`}
+                                onClick={() => window.open(`/product/${product.id}`, '_blank')}
                             >
                                 View More
                             </button>
