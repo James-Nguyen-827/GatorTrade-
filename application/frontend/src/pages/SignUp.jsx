@@ -25,12 +25,14 @@ import { useAuth } from '../contexts/AuthContext';
 import apiClient from '../utils/apiClient';
 
 function SignUp() {
+  // Navigation and state management hooks
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const { login } = useAuth();
   
+  // Form handling with react-hook-form
   const {
     register,
     handleSubmit,
@@ -40,6 +42,7 @@ function SignUp() {
     mode: 'onChange'
   });
 
+  // Handle form submission and user registration
   const onSubmit = async (data) => {
     try {
       setIsLoading(true);
@@ -61,6 +64,7 @@ function SignUp() {
     }
   };
 
+  // Toggle password visibility
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -72,6 +76,7 @@ function SignUp() {
         
         {error && <div className="error-message global-error">{error}</div>}
         
+        {/* Name input field with validation */}
         <div className="login-field">
           <label htmlFor="name">Name<span className="required">*</span></label>
           <input
@@ -85,6 +90,7 @@ function SignUp() {
           {errors.name && <div className="error-message">{errors.name.message}</div>}
         </div>
 
+        {/* SFSU email input with domain validation */}
         <div className="login-field">
           <label htmlFor="email">Email<span className="required">*</span></label>
           <input
@@ -102,6 +108,7 @@ function SignUp() {
           {errors.email && <div className="error-message">{errors.email.message}</div>}
         </div>
 
+        {/* Password input with visibility toggle and length validation */}
         <div className="login-field">
           <label htmlFor="password">Password<span className="required">*</span></label>
           <div className="password-input-container">
@@ -133,6 +140,7 @@ function SignUp() {
           )}
         </div>
 
+        {/* Privacy policy agreement checkbox */}
         <div className="login-field checkbox-field">
           <label className="checkbox-label">
             <input
@@ -147,6 +155,7 @@ function SignUp() {
           {errors.privacyPolicy && <div className="error-message">{errors.privacyPolicy.message}</div>}
         </div>
 
+        {/* Submit button with loading state */}
         <button 
           type="submit" 
           className="login-btn" 
@@ -155,6 +164,7 @@ function SignUp() {
           {isLoading ? 'Signing Up...' : 'Sign Up'}
         </button>
         
+        {/* Login link for existing users */}
         <div className="signup-link">
           Already have an account? <Link to="/login">Log in here</Link>
         </div>
