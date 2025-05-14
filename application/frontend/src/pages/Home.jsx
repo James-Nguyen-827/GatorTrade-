@@ -18,6 +18,7 @@
  */
 
 import React, { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import SortFilterPanel from '../components/home/SortFilterPanel';
 import ProductCard from '../components/home/ProductCard';
 
@@ -30,8 +31,6 @@ function Home() {
         loading,
         error,
         sortBy,
-        filters,
-        setFilters,
         setSortBy,
         searchQuery,
         setSearchQuery,
@@ -39,46 +38,36 @@ function Home() {
     } = useProducts();
 
     const { categories, selectedCategory, updateCategory } = useCategories();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // Sync URL parameters with state on mount and when URL changes
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        setSortBy(params.get('sort') || 'latest');
-        setFilters({
-            price: params.get('price') || 'all'
-        });
-        setSearchQuery(params.get('search') || '');
-        updateCategory(params.get('category') || 'all');
-    }, []);
+        setSortBy(searchParams.get('sort') || 'latest');
+        setSearchQuery(searchParams.get('search') || '');
+        updateCategory(searchParams.get('category') || 'all');
+    }, [searchParams]);
     
-
-    // Sorting and filtering logic
+    // Sorting logic
     const handleSortChange = (event) => {
-        setSortBy(event.target.value);
-        const params = new URLSearchParams(window.location.search);
-        params.set('sort', event.target.value);
-        window.history.pushState({}, '', `?${params.toString()}`);
+        const newValue = event.target.value;
+        setSortBy(newValue);
+        const newParams = new URLSearchParams(searchParams);
+        newParams.set('sort', newValue);
+        setSearchParams(newParams);
     };
 
-    const handleFilterChange = (type, value) => {
-        const params = new URLSearchParams(window.location.search);
-
-        if (type === 'category') {
-            updateCategory(value);
-            params.set('category', value);
-        } else {
-            setFilters(prev => ({ ...prev, [type]: value }));
-            params.set(type, value);
-        }
-
-        window.history.pushState({}, '', `?${params.toString()}`);
+    const handleCategoryChange = (value) => {
+        updateCategory(value);
+        const newParams = new URLSearchParams(searchParams);
+        newParams.set('category', value);
+        setSearchParams(newParams);
     };
 
     // Home page states
     const renderEmptyState = () => {
         return (
             <div className="col-12 text-center py-5">
-                {filters.search ? (
+                {searchQuery ? (
                     <>
                         <h4 className="text-muted">No results found</h4>
                         <p className="text-muted">Try adjusting your search or filters</p>
@@ -96,12 +85,6 @@ function Home() {
     // Render products logic
     const renderProducts = () => (
         <>
-            {searchQuery && (
-                <h6 className="text-muted mb-3">
-                    Showing {productsData.count} {productsData.count === 1 ? 'result' : 'results'}
-                    {' '}out of {productsData.totalCount} for "{searchQuery}"
-                </h6>
-            )}
             {filteredProducts.map(product => (
                 <ProductCard key={product.id} product={product} />
             ))}
@@ -117,17 +100,26 @@ function Home() {
                 </div>
             </div>
 
-            <div className="row mt-4">
-                <SortFilterPanel 
-                    sortBy={sortBy}
-                    filters={filters}
-                    selectedCategory={selectedCategory}
-                    categories={categories}
-                    onSortChange={handleSortChange}
-                    onFilterChange={handleFilterChange}
-                />
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    {searchQuery && (
+                        <h6 className="text-muted mb-0">
+                            Showing {productsData.count} {productsData.count === 1 ? 'result' : 'results'}
+                            {' '}out of {productsData.totalCount} for "{searchQuery}"
+                        </h6>
+                    )}
+                </div>
+                <div>
+                    <SortFilterPanel 
+                        sortBy={sortBy}
+                        onSortChange={handleSortChange}
+                    />
+                </div>
+            </div>
 
-                <div className="col-md-9">
+            <div className="row mt-4">
+                <div className="col-md-4"></div>
+                <div className="col-md-8">
                     <div className="row">
                         {loading ? (
                             <div className="col-12 text-center py-5">

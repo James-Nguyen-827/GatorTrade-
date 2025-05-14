@@ -47,17 +47,7 @@ function ProductCard({ product }) {
                     {/* Middle - Product Info */}
                     <div className="col-md-6 d-flex flex-column justify-content-center p-3">
                         <h5 className="card-title mb-2">{product.name}</h5>
-                        <p 
-                            className="card-text text-muted mb-2"
-                            style={{
-                                display: '-webkit-box',
-                                WebkitLineClamp: '4',
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                minHeight: '80px'
-                            }}
-                        >
+                        <p className="card-text text-muted mb-2">
                             {product.description}
                         </p>
                         <p className="card-text text-muted mb-0" style={{ fontSize: '0.9rem' }}>
@@ -71,9 +61,8 @@ function ProductCard({ product }) {
                         <div className="d-grid w-100 gap-2">
                             <button 
                                 className="btn btn-outline-primary"
-                                onClick={() => window.location.href = `/product/${product.id}`}
-                            >
-                                View More
+                                onClick={() => window.location.href = `/product/${product.id}`}>
+                                Details
                             </button>
                         </div>
                     </div>

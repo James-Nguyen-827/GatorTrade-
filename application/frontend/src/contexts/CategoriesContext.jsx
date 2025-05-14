@@ -47,7 +47,6 @@ export const CategoriesProvider = ({ children }) => {
                 const response = await fetch(`${API_URL}/api/categories/`);
                 const data = await response.json();
 
-                console.log(data)
                 setCategories(data);
             } catch (err) {
                 setError('Failed to load categories');
