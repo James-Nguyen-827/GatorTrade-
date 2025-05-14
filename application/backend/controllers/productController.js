@@ -50,6 +50,28 @@ const ProductController = {
     },
 
     /**
+     * Get products by user ID with pagination support
+     * @param {Object} req - Express request object with userId parameter
+     * @param {Object} res - Express response object
+     * @returns {Promise<void>} - Returns a JSON array of products in the specified category or error message
+     */
+    async getProductsByUserId(req, res) {
+        try {
+            const userId = req.params.userId;
+            const { limit = DEFAULT_LIMIT, offset = DEFAULT_OFFSET } =
+                req.query;
+            const products = await productService.getProductsByUserId(userId, {
+                limit: parseInt(limit),
+                offset: parseInt(offset),
+            });
+            res.json(products);
+        } catch (error) {
+            logger.error("Error fetching products by user:", error);
+            res.status(500).json({ error: "Internal server error" });
+        }
+    },
+
+    /**
      * Get a single product by its ID
      * @param {Object} req - Express request object with product ID parameter
      * @param {Object} res - Express response object
