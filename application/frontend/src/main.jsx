@@ -20,6 +20,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import { CategoriesProvider } from './contexts/CategoriesContext';
 import { ProductsProvider } from "./contexts/ProductsContext.jsx";
 import { AuthProvider } from './contexts/AuthContext';
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import About from "./pages/About.jsx";
 import Home from "./pages/Home.jsx";
@@ -56,10 +57,19 @@ ReactDOM.createRoot(root).render(
               <Route path="about/maniya-kohli" element={<ManiyaProfile />} />
 
               <Route path="/product/:id" element={<ProductPage />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="dashboard/post" element={<DashboardPost />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUp />} />
+
+              <Route path="dashboard" element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } />
+              <Route path="dashboard/post" element={
+                <ProtectedRoute>
+                  <DashboardPost />
+                </ProtectedRoute>
+              } />
             </Routes>  
           </div>
         </ProductsProvider>
