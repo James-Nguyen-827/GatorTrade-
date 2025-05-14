@@ -9,7 +9,7 @@
  * @version 1.0.0
  */
 
-const API_URL = "http://52.91.19.194:3000"; // Backend server URL
+const API_URL = "http://localhost:3000";
 
 export {
     API_URL

@@ -22,10 +22,13 @@ import { useForm } from 'react-hook-form';
 import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import apiClient from '../utils/apiClient';
 
 function SignUp() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const { login } = useAuth();
   
   const {
@@ -37,17 +40,25 @@ function SignUp() {
     mode: 'onChange'
   });
 
-  const onSubmit = (data) => {
-    // TODO: Add signup logic here
-    console.log(data);
-    // Store user data when signing up
-    const userData = {
-      name: data.name,
-      email: data.email,
-      // Add any other user data you want to store
-    };
-    login(userData); // Set the user as authenticated after signup
-    navigate('/dashboard');
+  const onSubmit = async (data) => {
+    try {
+      setIsLoading(true);
+      setError('');
+      
+      const response = await apiClient.post('/api/users/register', {
+        name: data.name,
+        email: data.email,
+        password: data.password
+      });
+
+      login(response.data.user);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error(err);
+      setError(err.error || 'An error occurred during registration. Please try again later.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const togglePassword = () => {
@@ -58,6 +69,8 @@ function SignUp() {
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit(onSubmit)}>
         <h1 className="login-title">GatorTrade Sign Up</h1>
+        
+        {error && <div className="error-message global-error">{error}</div>}
         
         <div className="login-field">
           <label htmlFor="name">Name<span className="required">*</span></label>
@@ -134,7 +147,13 @@ function SignUp() {
           {errors.privacyPolicy && <div className="error-message">{errors.privacyPolicy.message}</div>}
         </div>
 
-        <button type="submit" className="login-btn">Sign Up</button>
+        <button 
+          type="submit" 
+          className="login-btn" 
+          disabled={isLoading}
+        >
+          {isLoading ? 'Signing Up...' : 'Sign Up'}
+        </button>
         
         <div className="signup-link">
           Already have an account? <Link to="/login">Log in here</Link>
