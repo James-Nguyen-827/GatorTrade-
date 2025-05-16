@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCategories } from './CategoriesContext';
 import { API_URL } from '../utils/constants';
 
@@ -6,6 +7,8 @@ const ProductsContext = createContext();
 
 export const ProductsProvider = ({ children }) => {
     const { selectedCategory } = useCategories();
+    const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // State
     const [productsData, setProductsData] = useState({
@@ -14,15 +17,12 @@ export const ProductsProvider = ({ children }) => {
         totalCount: 0,
         searchQuery: ''
     });
+    const [sortedProducts, setSortedProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState('latest');
-    const [filters, setFilters] = useState({
-        price: 'all',
-        date: 'all'
-    });
 
     // Fetch products whenever search or category changes
     useEffect(() => {
@@ -30,16 +30,13 @@ export const ProductsProvider = ({ children }) => {
             let url;
 
             if (searchQuery.trim() !== '') { 
-                url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}`;
+                url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}&categoryId=${selectedCategory}`;
             } else if (selectedCategory !== 'all') {
                 url = `${API_URL}/api/products/category/${selectedCategory}`;
             } else {
                 url = `${API_URL}/api/products/`;
             }
-
-
-            console.log(url);
-            
+        
             return url;
         };
 
@@ -56,7 +53,7 @@ export const ProductsProvider = ({ children }) => {
                 }
                 
                 const data = await response.json();
-                setProductsData(data); // Store the entire response
+                setProductsData(data);
             } catch (err) {
                 console.error('Error fetching products:', err);
                 setError('Failed to load products. Please try again later.');
@@ -74,39 +71,23 @@ export const ProductsProvider = ({ children }) => {
         fetchProducts();
     }, [searchQuery, selectedCategory]);
 
-    // Local filtering and sorting
+    // Local sorting
     useEffect(() => {
         let result = [...productsData.data];
 
         // Skip processing if data is empty
-        if (result.length === 0) return;
+        if (result.length === 0) {
+            setSortedProducts([]);
+            return;
+        }
 
-        // Convert prices to numbers once
-        result = result.map(product => ({
-            ...product,
-            numericPrice: parseFloat(product.price)
-        }));
-
-        // Apply active sort
-        const activeSortType = filters.price !== 'all' ? filters.price : 
-                             filters.date !== 'all' ? filters.date :
-                             sortBy;
-
-        switch (activeSortType) {
+        // Apply sorting
+        switch (sortBy) {
             case 'price_asc':
-                result.sort((a, b) => a.numericPrice - b.numericPrice);
+                result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
                 break;
             case 'price_desc':
-                result.sort((a, b) => b.numericPrice - a.numericPrice);
-                break;
-            case 'date_asc':
-                result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-                break;
-            case 'date_desc':
-                result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-                break;
-            case 'name':
-                result.sort((a, b) => a.name.localeCompare(b.name));
+                result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
                 break;
             case 'latest':
             default:
@@ -114,53 +95,37 @@ export const ProductsProvider = ({ children }) => {
                 break;
         }
 
-        // Clean up temporary fields
-        result = result.map(({ numericPrice, ...product }) => product);
+        setSortedProducts(result);
+    }, [sortBy, productsData.data]);
 
-        setProductsData(prevData => ({
-            ...prevData,
-            data: result
-        }));
-    }, [filters.price, filters.date, sortBy]); // Remove productsData.data from dependencies
-
-    // Add this new effect to handle URL updates
+    // Update URL when search changes
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        
-        // Update URL when search changes
+        const newParams = new URLSearchParams(searchParams);
         if (searchQuery.trim() === '') {
-            params.delete('search');
+            newParams.delete('search');
         } else {
-            params.set('search', searchQuery);
+            newParams.set('search', searchQuery);
         }
+        setSearchParams(newParams);
+    }, [searchQuery, setSearchParams]);
 
-        // Update the URL without reloading the page
-        const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', newUrl);
-    }, [searchQuery]);
-
-    // Add this effect to handle initial URL params
+    // Handle initial URL params
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const searchParam = params.get('search');
-        
-        // Only update search if it's different from current state
+        const searchParam = searchParams.get('search');
         if (searchParam !== searchQuery) {
             setSearchQuery(searchParam || '');
         }
-    }, []);
+    }, [searchParams]);
 
     return (
         <ProductsContext.Provider value={{
             products: productsData.data,
-            filteredProducts: productsData.data,
+            filteredProducts: sortedProducts,
             loading,
             error,
             sortBy,
-            filters,
             searchQuery,
             productsData,
-            setFilters,
             setSortBy,
             setSearchQuery
         }}>

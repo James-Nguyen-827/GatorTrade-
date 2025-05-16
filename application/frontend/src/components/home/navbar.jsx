@@ -19,7 +19,7 @@
  * @version 1.0.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useCategories } from '../../contexts/CategoriesContext';
 import { useProducts } from '../../contexts/ProductsContext';
@@ -38,13 +38,33 @@ const Navbar = () => {
     const [isValid, setIsValid] = useState(true);
     const [showDropdown, setShowDropdown] = useState(false);
 
-    // Check if we're on the login or signup page
+    // Check if we're on the login, signup, or any about page
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+    const isAboutPage = location.pathname.startsWith('/about');
 
     // Sync local search bar with global search state
     useEffect(() => {
         setLocalSearch(searchQuery);
     }, [searchQuery]);
+
+    const dropdownRef = useRef(null);
+    const accountBtnRef = useRef(null);
+
+    useEffect(() => {
+        if (!showDropdown) return;
+        function handleClickOutside(event) {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target) &&
+                accountBtnRef.current &&
+                !accountBtnRef.current.contains(event.target)
+            ) {
+                setShowDropdown(false);
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [showDropdown]);
 
     const validateSearch = (value) => {
         // Allow empty searches
@@ -88,138 +108,171 @@ const Navbar = () => {
         categories.find(cat => String(cat.id) === String(selectedCategory))?.name || 'All';
 
     return (
-        <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
-            <div className="container">
-                <a className="navbar-brand fw-semibold me-4" href="/">GatorTrade</a>
-
-                {/* Search bar with integrated category dropdown - only show on non-auth pages */}
-                {!isAuthPage && (
-                    <div className="d-flex flex-grow-1 me-3">
-                        <form className="input-group position-relative" onSubmit={handleSearch}>
-                            <div className="input-group">
-                                <button
-                                    className="btn border dropdown-toggle border-end-0"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    style={{
-                                        borderRadius: '50px 0 0 50px',
-                                        borderColor: '#dee2e6',
-                                        backgroundColor: 'white',
-                                        color: '#6c757d'
-                                    }}
-                                >
-                                    {selectedCategoryName}
-                                </button>
-
-                                <ul className="dropdown-menu">
-                                    <li>
+        <>
+            <div style={{ width: '100%', background: '#f8f9fa', padding: '2px 0', textAlign: 'center' }}>
+                <div style={{ fontSize: '0.85rem', color: '#888' }}>
+                    SFSU Software Engineering Project CSC 648-848, Spring 2025. For Demonstration Only
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#888' }}>
+                    CSC 648/848 Spring 2025 Team 3
+                </div>
+            </div>
+            <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
+                <div className="container">
+                    <a className="navbar-brand fw-semibold" href="/" style={{ 
+                        fontSize: '2.2rem',
+                        fontWeight: '700',
+                        marginRight: '2rem',
+                        marginLeft: '-4rem',
+                        paddingTop: '0',
+                        paddingBottom: '0',
+                        padding: '0',
+                        lineHeight: '1.2'
+                    }}>GatorTrade</a>
+                    {/* Only show search bar and buttons if not on About page */}
+                    {!isAuthPage && !isAboutPage && (
+                        <>
+                            <div className="d-flex justify-content-center flex-grow-1 me-3">
+                                <form className="input-group position-relative" style={{ maxWidth: '500px', width: '100%' }} onSubmit={handleSearch}>
+                                    <div className="input-group">
                                         <button
-                                            className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
+                                            className="btn border"
                                             type="button"
-                                            onClick={() => updateCategory('all')}
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            style={{
+                                                borderRadius: '50px 0 0 50px',
+                                                borderColor: '#dee2e6',
+                                                backgroundColor: 'white',
+                                                color: '#6c757d',
+                                                width: '120px',
+                                                whiteSpace: 'nowrap',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                borderRight: 'none',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                padding: '0.375rem 0.75rem'
+                                            }}
                                         >
-                                            All
+                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{selectedCategoryName}</span>
+                                            <i className="bi bi-chevron-down ms-1" style={{ fontSize: '0.8rem' }}></i>
                                         </button>
-                                    </li>
-                                    {loading ? (
-                                        <li><span className="dropdown-item">Loading...</span></li>
-                                    ) : (
-                                        categories.map(category => (
-                                            <li key={category.id}>
+
+                                        <ul className="dropdown-menu">
+                                            <li>
                                                 <button
-                                                    className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
+                                                    className={`dropdown-item ${selectedCategory === 'all' ? 'active' : ''}`}
                                                     type="button"
-                                                    onClick={() => updateCategory(category.id)}
+                                                    onClick={() => updateCategory('all')}
                                                 >
-                                                    {category.name}
+                                                    All
                                                 </button>
                                             </li>
-                                        ))
-                                    )}
-                                </ul>
+                                            {loading ? (
+                                                <li><span className="dropdown-item">Loading...</span></li>
+                                            ) : (
+                                                categories.map(category => (
+                                                    <li key={category.id}>
+                                                        <button
+                                                            className={`dropdown-item ${selectedCategory === category.id ? 'active' : ''}`}
+                                                            type="button"
+                                                            onClick={() => updateCategory(category.id)}
+                                                        >
+                                                            {category.name}
+                                                        </button>
+                                                    </li>
+                                                ))
+                                            )}
+                                        </ul>
 
-                                <input
-                                    type="search"
-                                    className="form-control border-start-0 border-end-0"
-                                    placeholder="Search (e.g. CSC 648 book)"
-                                    aria-label="Search"
-                                    value={localSearch}
-                                    onChange={handleSearchChange}
-                                    style={{
-                                        boxShadow: 'none',
-                                        borderColor: '#dee2e6'
-                                    }}
-                                />
+                                        <input
+                                            type="search"
+                                            className="form-control border"
+                                            placeholder="Search (e.g. CSC 648 book)"
+                                            aria-label="Search"
+                                            value={localSearch}
+                                            onChange={handleSearchChange}
+                                            style={{
+                                                boxShadow: 'none',
+                                                borderColor: '#dee2e6',
+                                                borderRight: 'none',
+                                                borderLeft: '2px solid #dee2e6',
+                                                borderRadius: '0'
+                                            }}
+                                        />
 
-                                <button
-                                    className="btn border border-start-0"
-                                    type="submit"
-                                    style={{
-                                        borderRadius: '0 50px 50px 0',
-                                        borderColor: '#dee2e6',
-                                        backgroundColor: 'white',
-                                        color: '#6c757d'
-                                    }}
-                                >
-                                    <i className="bi bi-search"></i>
-                                </button>
-                            </div>
-                            
-                            {!isValid && localSearch && (
-                                <div 
-                                    className="alert alert-danger py-2 w-100" 
-                                    role="alert" 
-                                    style={{ 
-                                        fontSize: '0.875rem',
-                                        position: 'absolute',
-                                        top: '100%',
-                                        zIndex: 1000
-                                    }}
-                                >
-                                    Please enter 1-40 alphanumeric characters only
-                                </div>
-                            )}
-                        </form>
-                    </div>
-                )}
-
-                {/* Right-side buttons - only show on non-auth pages */}
-                {!isAuthPage && (
-                    <div className="d-flex gap-2">
-                        <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
-                            Post
-                        </button>
-
-                        {isAuthenticated ? (
-                            <div className="dropdown">
-                                <button 
-                                    className="btn btn-outline-secondary px-4" 
-                                    style={{ borderRadius: '50px' }}
-                                    onClick={() => setShowDropdown(!showDropdown)}
-                                >
-                                    Account
-                                </button>
-                                {showDropdown && (
-                                    <div className="dropdown-menu show" style={{ right: '0', left: 'auto' }}>
-                                        <button className="dropdown-item" onClick={() => navigate('/dashboard')}>
-                                            Dashboard
-                                        </button>
-                                        <button className="dropdown-item" onClick={handleLogout}>
-                                            Logout
+                                        <button
+                                            className="btn border"
+                                            type="submit"
+                                            style={{
+                                                borderRadius: '0 50px 50px 0',
+                                                borderColor: '#dee2e6',
+                                                backgroundColor: 'white',
+                                                color: '#6c757d',
+                                                borderLeft: '2px solid #dee2e6'
+                                            }}
+                                        >
+                                            <i className="bi bi-search"></i>
                                         </button>
                                     </div>
-                                )}
+                                    
+                                    {!isValid && localSearch && (
+                                        <div 
+                                            className="alert alert-danger py-2 w-100" 
+                                            role="alert" 
+                                            style={{ 
+                                                fontSize: '0.875rem',
+                                                position: 'absolute',
+                                                top: '100%',
+                                                zIndex: 1000
+                                            }}
+                                        >
+                                            Please enter 1-40 alphanumeric characters only
+                                        </div>
+                                    )}
+                                </form>
                             </div>
-                        ) : (
-                            <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
-                                Login
-                            </button>
-                        )}
-                    </div>
-                )}
-            </div>
-        </nav>
+                            <div className="d-flex gap-2 ms-auto" style={{ marginRight: '-4rem' }}>
+                                <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
+                                    Post
+                                </button>
+                                {isAuthenticated ? (
+                                    <div className="dropdown">
+                                        <button 
+                                            className="btn btn-outline-secondary px-4" 
+                                            style={{ borderRadius: '50px' }}
+                                            onClick={() => setShowDropdown(!showDropdown)}
+                                            ref={accountBtnRef}
+                                        >
+                                            Account
+                                        </button>
+                                        {showDropdown && (
+                                            <div className="dropdown-menu show" style={{ right: '0', left: 'auto' }} ref={dropdownRef}>
+                                                <button className="dropdown-item" onClick={() => navigate('/dashboard')}>
+                                                    Dashboard
+                                                </button>
+                                                <button className="dropdown-item" onClick={handleLogout}>
+                                                    Logout
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
+                                        Login
+                                    </button>
+                                )}
+                                <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/about')}>
+                                    About Us
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
+            </nav>
+        </>
     );
 };
 
