@@ -149,15 +149,10 @@ const Navbar = () => {
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
-                                                borderRight: 'none',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                padding: '0.375rem 0.75rem'
+                                                borderRight: 'none'
                                             }}
                                         >
-                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{selectedCategoryName}</span>
-                                            <i className="bi bi-chevron-down ms-1" style={{ fontSize: '0.8rem' }}></i>
+                                            {selectedCategoryName}
                                         </button>
 
                                         <ul className="dropdown-menu">
