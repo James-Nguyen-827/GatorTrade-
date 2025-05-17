@@ -1,8 +1,46 @@
 /**
  * Navigation Buttons Component
- * Handles navigation links and user authentication menu
+ * 
+ * A dynamic navigation component that provides user authentication controls and
+ * navigation options. The component adapts its display based on the user's
+ * authentication status and provides a dropdown menu for authenticated users.
+ * 
+ * Features:
+ * - Dynamic rendering based on authentication status
+ * - Dropdown menu for authenticated users
+ * - Post button for creating new listings
+ * - Login button for unauthenticated users
+ * - About Us link for all users
+ * - Click-outside handling for dropdown menu
+ * 
+ * State Management:
+ * - Local state for dropdown visibility
+ * - Uses refs for click-outside detection
+ * - Integrates with authentication context
+ * 
+ * Navigation Options:
+ * - Post: Navigates to post creation page
+ * - Dashboard: Available for authenticated users
+ * - Login: Available for unauthenticated users
+ * - About Us: Available for all users
  * 
  * @component
+ * @requires react
+ * @requires react-router-dom
+ * @requires prop-types
+ * 
+ * @param {Object} props
+ * @param {boolean} props.isAuthenticated - User authentication status
+ * @param {Function} props.onLogout - Callback function for logout action
+ * 
+ * @example
+ * ```jsx
+ * <NavigationButtons
+ *   isAuthenticated={true}
+ *   onLogout={handleLogout}
+ * />
+ * ```
+ * 
  * @author Team 3
  * @version 1.0.0
  */

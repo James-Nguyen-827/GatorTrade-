@@ -1,8 +1,53 @@
 /**
  * Search Form Component
- * Handles the search functionality with category selection and input validation
+ * 
+ * A comprehensive search interface that combines category selection and text search
+ * functionality. The component provides a user-friendly way to search for products
+ * with the following features:
+ * 
+ * Features:
+ * - Category dropdown for filtering search results
+ * - Real-time search input validation
+ * - Custom clear button for search input
+ * - Responsive design that works on all screen sizes
+ * - Visual feedback for invalid input
+ * 
+ * State Management:
+ * - Local search state for immediate input updates
+ * - Validation state for input feedback
+ * - Synchronized with global search state
+ * 
+ * Validation Rules:
+ * - Allows empty searches
+ * - Prevents leading whitespace
+ * - Enforces alphanumeric characters only
+ * - Maximum length of 40 characters
  * 
  * @component
+ * @requires react
+ * @requires react-router-dom
+ * @requires prop-types
+ * 
+ * @param {Object} props
+ * @param {Array<{id: string|number, name: string}>} props.categories - List of available categories
+ * @param {string|number} props.selectedCategory - Currently selected category ID
+ * @param {Function} props.updateCategory - Callback to update selected category
+ * @param {boolean} props.loading - Loading state for categories
+ * @param {string} props.searchQuery - Current search query
+ * @param {Function} props.setSearchQuery - Callback to update search query
+ * 
+ * @example
+ * ```jsx
+ * <SearchForm
+ *   categories={categories}
+ *   selectedCategory="all"
+ *   updateCategory={handleCategoryUpdate}
+ *   loading={false}
+ *   searchQuery=""
+ *   setSearchQuery={handleSearchUpdate}
+ * />
+ * ```
+ * 
  * @author Team 3
  * @version 1.0.0
  */
