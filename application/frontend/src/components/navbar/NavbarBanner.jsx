@@ -33,7 +33,6 @@
  */
 
 import React from 'react';
-import PropTypes from 'prop-types';
 
 const NavbarBanner = ({ className }) => (
     <div className={`navbar-banner ${className || ''}`}>
@@ -45,9 +44,5 @@ const NavbarBanner = ({ className }) => (
         </div>
     </div>
 );
-
-NavbarBanner.propTypes = {
-    className: PropTypes.string
-};
 
 export default NavbarBanner; 

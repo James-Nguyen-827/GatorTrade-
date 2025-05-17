@@ -46,7 +46,6 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 
 const NavigationButtons = ({ isAuthenticated, onLogout }) => {
@@ -126,11 +125,6 @@ const NavigationButtons = ({ isAuthenticated, onLogout }) => {
             </button>
         </div>
     );
-};
-
-NavigationButtons.propTypes = {
-    isAuthenticated: PropTypes.bool.isRequired,
-    onLogout: PropTypes.func.isRequired
 };
 
 export default NavigationButtons; 

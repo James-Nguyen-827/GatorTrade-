@@ -53,7 +53,6 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 
 const SearchForm = ({ 
@@ -190,18 +189,5 @@ const SearchForm = ({
     );
 };
 
-SearchForm.propTypes = {
-    categories: PropTypes.arrayOf(
-        PropTypes.shape({
-            id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-            name: PropTypes.string.isRequired
-        })
-    ).isRequired,
-    selectedCategory: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    updateCategory: PropTypes.func.isRequired,
-    loading: PropTypes.bool.isRequired,
-    searchQuery: PropTypes.string.isRequired,
-    setSearchQuery: PropTypes.func.isRequired
-};
 
 export default SearchForm; 
