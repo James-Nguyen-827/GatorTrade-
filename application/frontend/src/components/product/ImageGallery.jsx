@@ -7,10 +7,10 @@ function ImageGallery({ images, productName }) {
       {images && images.length > 0 ? (
         // Map through available images and display them in a grid
         images.map((media, index) => (
-          <div key={index} className="col-md-4 mb-3">
+          <div key={index} className="col-md-4 py-3">
             <img 
               src={media.url} 
-              className="w-100 h-100"
+              className="w-100 h-100 rounded-1"
               alt={`${productName} - Image ${index + 1}`}
             />
           </div>

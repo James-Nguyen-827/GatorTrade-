@@ -91,7 +91,7 @@ function ProductPage() {
         {/* Left column - Product details */}
         <div className="col-lg-8 col-12">
           {/* Product title */}
-          <h1 className="mb-4 display-5">{product.name}</h1>
+          <h1 className="mb-4 display-5 fw-semibold">{product.name}</h1>
 
           {/* Main product image gallery */}
           <ImageGallery

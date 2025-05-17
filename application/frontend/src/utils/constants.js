@@ -9,7 +9,7 @@
  * @version 1.0.0
  */
 
-const API_URL = "http://54.172.104.55:3000";
+const API_URL = "http://localhost:3000";
 
 export {
     API_URL

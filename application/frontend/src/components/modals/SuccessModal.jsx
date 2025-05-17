@@ -1,19 +1,16 @@
 import React from 'react';
 
-const SuccessModal = ({ show, action }) => {
-
+const SuccessModal = ({ show, action, message }) => {
     if (!show) return null;
-    
+
     return (
         <>
-            <div className="modal fade show d-block" tabIndex="-1" aria-labelledby="sucessModal" aria-hidden={show ? "false" : "true"}            >
+            <div className="modal fade show d-block" tabIndex="-1" aria-labelledby="sucessModal" aria-hidden={show ? "false" : "true"}>
                 <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
                         <div className="modal-body">
                             <p className='fs-4 text-center pt-5'>
-                            Post successfully sent. Please note<br />
-                            it may take up to 24 hours before<br />
-                            it gets reviewed by an admin
+                                {message}
                             </p>
                         </div>
                         <div className="modal-footer">

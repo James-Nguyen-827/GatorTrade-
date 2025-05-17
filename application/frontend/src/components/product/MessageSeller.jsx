@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import apiClient from '../../utils/apiClient';
+import SuccessModal from '../modals/SuccessModal';
 
 // Component for sending messages to product sellers
 function MessageSeller({ productId, sellerId }) {
   // State management for message text and loading state
   const [messageText, setMessageText] = useState("");
   const [sending, setSending] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { user } = useAuth();
   const MAX_LENGTH = 255; // Maximum characters allowed in message
 
@@ -30,6 +32,7 @@ function MessageSeller({ productId, sellerId }) {
       await apiClient.post('/api/messages', data);
       
       setMessageText(""); // Clear message input after successful send
+      setShowSuccessModal(true);
     } catch (error) {
       console.error("Error sending message:", error);
       alert("Failed to send message. Please try again.");
@@ -73,6 +76,13 @@ function MessageSeller({ productId, sellerId }) {
           </>
         ) : 'Send Message'}
       </button>
+      
+      {/* Success Modal */}
+      <SuccessModal 
+        show={showSuccessModal}
+        action={() => setShowSuccessModal(false)}
+        message="Message sent successfully to the seller!"
+      />
     </div>
   );
 }
