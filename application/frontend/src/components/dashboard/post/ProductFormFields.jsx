@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { TextField, TextAreaField, NumberField, SelectField } from '../../forms';
+import MediaUpload from './MediaUpload';
 
 /**
  * Form fields for creating/editing a product listing.
@@ -12,13 +13,25 @@ import { TextField, TextAreaField, NumberField, SelectField } from '../../forms'
  * @param {Object} props.errors - React Hook Form validation errors
  * @param {Function} props.watch - React Hook Form watch function for field values
  * @param {Function} props.setError - Function to set field errors
+ * @param {Function} props.setValue - React Hook Form setValue function
+ * @param {Array} props.productImages - Current product images array
+ * @param {Array} props.productVideos - Current product videos array
  */
-const ProductFormFields = ({ categories, register, errors, watch, setError }) => {
+const ProductFormFields = ({ 
+  categories, 
+  register, 
+  errors, 
+  watch, 
+  setError,
+  setValue,
+  productImages,
+  productVideos
+}) => {
 
   // Watch for changes to these fields to provide real-time feedback
   const productName = watch('productName');
   const productDescription = watch('productDescription');
-  
+
   // Create a reusable validation function
   const validateFieldLength = (fieldName, value, maxLength) => {
     if (value && value.length > maxLength) {
@@ -30,7 +43,7 @@ const ProductFormFields = ({ categories, register, errors, watch, setError }) =>
     }
     return false;
   };
-  
+
   // Set up real-time validation
   useEffect(() => {
     // Only validate the field that changed
@@ -44,10 +57,19 @@ const ProductFormFields = ({ categories, register, errors, watch, setError }) =>
 
   return (
     <>
+      <SelectField
+        id="productCategory"
+        name="productCategory"
+        label="Product Category"
+        options={categories}
+        register={register}
+        errors={errors}
+      />
+
       <TextField
         id="productName"
         name="productName"
-        label="Product name*"
+        label="Product name"
         placeholder="Enter the product name (e.g. Software Engineering)"
         register={register}
         errors={errors}
@@ -56,7 +78,7 @@ const ProductFormFields = ({ categories, register, errors, watch, setError }) =>
       <TextAreaField
         id="productDescription"
         name="productDescription"
-        label="Product description*"
+        label="Product description"
         placeholder="e.g. (software engineering book suggested in Dr. Petkovic's CSC 648 class.)"
         register={register}
         errors={errors}
@@ -65,21 +87,39 @@ const ProductFormFields = ({ categories, register, errors, watch, setError }) =>
       <NumberField
         id="productPrice"
         name="productPrice"
-        label="Product Price*"
+        label="Product Price"
         placeholder="43.29"
         prefix="$"
         register={register}
         errors={errors}
       />
 
-      <SelectField
-        id="productCategory"
-        name="productCategory"
-        label="Product Category*"
-        options={categories}
-        register={register}
-        errors={errors}
-      />
+      {/* Product images upload section */}
+      <div className="">
+        <label className="form-label">Upload product pictures <strong className='text-danger'>*</strong></label>
+        <MediaUpload
+          type="image"
+          fieldName="productImages"
+          setValue={setValue}
+          values={productImages}
+          maxFiles={4}
+        />
+        {errors.productImages && (
+          <div className="text-danger small">{errors.productImages.message}</div>
+        )}
+      </div>
+
+      {/* Product videos upload section */}
+      <div className="">
+        <label className="form-label">Upload product videos</label>
+        <MediaUpload
+          type="video"
+          fieldName="productVideos"
+          setValue={setValue}
+          values={productVideos}
+          maxFiles={4}
+        />
+      </div>
     </>
   );
 };

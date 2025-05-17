@@ -21,16 +21,17 @@
 
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import { useNavigate } from 'react-router-dom';
 
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
+
+import ProductFormFields from '../../components/dashboard/post/ProductFormFields';
+import SuccessModal from '../../components/modals/SuccessModal';
+
+import { useCategories } from '../../contexts/CategoriesContext';
 import { useAuth } from '../../contexts/AuthContext';
 import apiClient from '../../utils/apiClient';
-import MediaUpload from '../../components/dashboard/post/MediaUpload';
-import ProductFormFields from '../../components/dashboard/post/ProductFormFields';
-import { useCategories } from '../../contexts/CategoriesContext';
-import SuccessModal from '../../components/modals/SuccessModal';
 
 // Validation schema using Yup
 const validationSchema = yup.object().shape({
@@ -88,8 +89,18 @@ const DashboardPost = () => {
   const productVideos = watch('productVideos');
 
   // Handle form submission and product creation
-  const onSubmit = async (data) => {
+  const onSubmit = async (data, e) => {
+    if (e) {
+      e.preventDefault();
+    }
+
     try {
+      const isValid = await trigger();
+      if (!isValid) {
+        console.log('Form validation failed');
+        return;
+      }
+
       setIsSubmitting(true);
       setError('');
 
@@ -115,10 +126,13 @@ const DashboardPost = () => {
         });
       }
 
-      const response = await apiClient.post('/api/products', 
-        formData, {
-        headers: {'Content-Type': 'multipart/form-data',},
-      });
+
+      console.log(formData);
+
+      // const response = await apiClient.post('/api/products', 
+      //   formData, {
+      //   headers: {'Content-Type': 'multipart/form-data',},
+      // });
 
       if (response.status === 201) {
         setShowSuccessModal(true);
@@ -135,20 +149,6 @@ const DashboardPost = () => {
   // Function to handle form submission errors
   const onError = (errors) => {
     console.log('Form validation errors:', errors);
-  };
-
-  // Function to handle form submission with validation
-  const handleFormSubmit = async (e) => {
-
-    e.preventDefault();
-
-    const isValid = await trigger();
-
-    if (isValid) {
-      handleSubmit(onSubmit, onError)(e);
-    } else {
-      console.log('Form validation failed');
-    }
   };
 
   return (
@@ -172,8 +172,7 @@ const DashboardPost = () => {
       
       <div className="row">
         <div className="col-6">
-          <form onSubmit={handleFormSubmit}>
-            {/* Product details form fields */}
+          <form onSubmit={handleSubmit(onSubmit, onError)}>
             <ProductFormFields 
               categories={categories}
               register={register}
@@ -182,36 +181,10 @@ const DashboardPost = () => {
               watch={watch}
               setError={setFormError}
               clearErrors={clearErrors}
+              setValue={setValue}
+              productImages={productImages}
+              productVideos={productVideos}
             />
-
-            {/* Product images upload section */}
-            <div className="mb-4">
-              <label className="form-label">Upload product pictures*</label>
-              <MediaUpload
-                type="image"
-                fieldName="productImages"
-                setValue={setValue}
-                values={productImages}
-                maxFiles={4}
-                required={true}
-              />
-              {errors.productImages && (
-                <div className="text-danger small">{errors.productImages.message}</div>
-              )}
-            </div>
-
-            {/* Product videos upload section */}
-            <div className="mb-4">
-              <label className="form-label">Upload product videos</label>
-              <MediaUpload
-                type="video"
-                fieldName="productVideos"
-                setValue={setValue}
-                values={productVideos}
-                maxFiles={4}
-                required={false}
-              />
-            </div>
 
             {/* Submit button with loading state */}
             <button 

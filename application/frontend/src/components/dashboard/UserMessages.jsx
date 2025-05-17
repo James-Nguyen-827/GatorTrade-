@@ -85,6 +85,9 @@ const UserMessages = () => {
     );
   }
 
+
+  console.log(messages);
+
   return (
     <>
       <div className="col-8">
