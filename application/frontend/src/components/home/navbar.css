@@ -27,6 +27,63 @@
     width: 100%;
 }
 
+.search-input-container {
+    position: relative;
+    flex: 1;
+}
+
+.search-input {
+    box-shadow: none !important;
+    border-color: #dee2e6;
+    border-right: none;
+    border-left: 2px solid #dee2e6;
+    border-radius: 0;
+    padding-right: 30px; /* Make room for the clear button */
+}
+
+/* Remove browser's default clear button */
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-results-button,
+.search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.search-input:focus {
+    box-shadow: none !important;
+    border-color: #dee2e6;
+    outline: none;
+}
+
+.clear-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6c757d;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.clear-button:hover {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.clear-button:focus {
+    outline: none;
+}
+
 .category-dropdown-btn {
     border-radius: 50px 0 0 50px;
     border-color: #dee2e6;
@@ -43,6 +100,11 @@
     padding: 0.375rem 0.75rem;
 }
 
+.category-dropdown-btn:focus {
+    box-shadow: none;
+    outline: none;
+}
+
 .category-dropdown-btn span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -53,20 +115,17 @@
     margin-left: 0.25rem;
 }
 
-.search-input {
-    box-shadow: none;
-    border-color: #dee2e6;
-    border-right: none;
-    border-left: 2px solid #dee2e6;
-    border-radius: 0;
-}
-
 .search-submit-btn {
     border-radius: 0 50px 50px 0;
     border-color: #dee2e6;
     background-color: white;
     color: #6c757d;
     border-left: 2px solid #dee2e6;
+}
+
+.search-submit-btn:focus {
+    box-shadow: none;
+    outline: none;
 }
 
 /* Validation Alert */
@@ -80,6 +139,8 @@
 /* Action Buttons */
 .action-buttons {
     margin-right: -4rem;
+    display: flex;
+    gap: 1rem;
 }
 
 .action-btn {
