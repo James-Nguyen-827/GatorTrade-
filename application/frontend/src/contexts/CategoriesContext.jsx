@@ -8,50 +8,41 @@
  * - Loading and error states
  * - API integration for category data
  * 
- * The context provides:
- * - Category data fetching
- * - Category selection management
- * - URL parameter synchronization
- * - Error handling
- * - Loading state management
- * 
  * @author Team 3
  * @version 1.0.0
  */
 
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { API_URL } from '../utils/constants';
-import { useNavigate } from 'react-router';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import apiClient from '../utils/apiClient';
 
 const CategoriesContext = createContext();
 
+
 export const CategoriesProvider = ({ children }) => {
+    // Core state management
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    // Load initial category from URL on mount
+    // Initialize selected category from URL parameters
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const categoryFromUrl = params.get('category') || 'all';
+        const categoryFromUrl = searchParams.get('category') || 'all';
         setSelectedCategory(categoryFromUrl);
     }, []);
 
+    // Fetch available categories from API
     useEffect(() => {
         const fetchCategories = async () => {
             try {
                 setLoading(true);
-                // Replace this with your actual API call
-                const response = await fetch(`${API_URL}/api/categories/`);
-                const data = await response.json();
-
+                const { data } = await apiClient.get('/api/categories');
                 setCategories(data);
             } catch (err) {
+                console.error('Error fetching categories:', err);
                 setError('Failed to load categories');
-                // Fallback categories in case of error
-                // ?
             } finally {
                 setLoading(false);
             }
@@ -60,16 +51,24 @@ export const CategoriesProvider = ({ children }) => {
         fetchCategories();
     }, []);
 
-    const updateCategory = (category) => {
+    /**
+     * Updates the selected category and synchronizes URL parameters
+     * Removes the category parameter when 'all' is selected
+     * 
+     * @param {string} category - Category ID to select
+     */
+    const updateCategory = useCallback((category) => {
         setSelectedCategory(category);
 
-        // Update URL
-        const params = new URLSearchParams(window.location.search);
-        params.set('category', category);
-
-        // Preserve other parameters like search query
-        navigate(`?${params.toString()}`, { replace: true });
-    };
+        // Update URL preserving other parameters
+        const newParams = new URLSearchParams(searchParams);
+        if (category === 'all') {
+            newParams.delete('category');
+        } else {
+            newParams.set('category', category);
+        }
+        setSearchParams(newParams);
+    }, [searchParams, setSearchParams]);
 
     return (
         <CategoriesContext.Provider 
@@ -86,6 +85,13 @@ export const CategoriesProvider = ({ children }) => {
     );
 }
 
+/**
+ * Custom hook to access the categories context
+ * Must be used within a CategoriesProvider component
+ * 
+ * @returns {Object} The categories context value
+ * @throws {Error} If used outside of CategoriesProvider
+ */
 export function useCategories() {
     const context = useContext(CategoriesContext);
     if (!context) {
