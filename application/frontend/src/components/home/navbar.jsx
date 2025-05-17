@@ -17,10 +17,6 @@
  * 
  * @author Team 3
  * @version 1.0.0
- * 
- * // Consider breaking this component into smaller sub-components for better maintainability
- * // Add prop-types for better type checking and documentation
- * // Consider using TypeScript for better type safety
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -54,7 +50,6 @@ const Navbar = () => {
     const dropdownRef = useRef(null);
     const accountBtnRef = useRef(null);
 
-    // Consider extracting this click outside handler to a custom hook for reusability
     useEffect(() => {
         if (!showDropdown) return;
         function handleClickOutside(event) {
@@ -71,7 +66,6 @@ const Navbar = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showDropdown]);
 
-    // Consider moving validation logic to a separate utility file
     const validateSearch = (value) => {
         // Allow empty searches
         if (value.trim() === '') return true;
@@ -84,7 +78,6 @@ const Navbar = () => {
         return alphanumericRegex.test(value);
     };
 
-    // Consider using a debounce function for search to improve performance
     const handleSearch = (e) => {
         e.preventDefault();
         if (!validateSearch(localSearch)) {
@@ -116,59 +109,31 @@ const Navbar = () => {
 
     return (
         <>
-            {/* Consider extracting this banner to a separate component */}
-            <div style={{ width: '100%', background: '#f8f9fa', padding: '2px 0', textAlign: 'center' }}>
-                <div style={{ fontSize: '0.85rem', color: '#888' }}>
+            <div className="navbar-banner">
+                <div className="banner-text">
                     SFSU Software Engineering Project CSC 648-848, Spring 2025. For Demonstration Only
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#888' }}>
+                <div className="banner-text">
                     CSC 648/848 Spring 2025 Team 3
                 </div>
             </div>
-            {/* Consider moving inline styles to CSS classes for better maintainability */}
             <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
                 <div className="container">
-                    <a className="navbar-brand fw-semibold" href="/" style={{ 
-                        fontSize: '2.2rem',
-                        fontWeight: '700',
-                        marginRight: '2rem',
-                        marginLeft: '-4rem',
-                        paddingTop: '0',
-                        paddingBottom: '0',
-                        padding: '0',
-                        lineHeight: '1.2'
-                    }}>GatorTrade</a>
-                    {/* Consider extracting search form to a separate component */}
+                    <a className="navbar-brand" href="/">GatorTrade</a>
+                    {/* Only show search bar and buttons if not on About page */}
                     {!isAuthPage && !isAboutPage && (
                         <>
                             <div className="d-flex justify-content-center flex-grow-1 me-3">
-                                <form className="input-group position-relative" style={{ maxWidth: '500px', width: '100%' }} onSubmit={handleSearch}>
+                                <form className="search-form" onSubmit={handleSearch}>
                                     <div className="input-group">
-
-                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <button
-                                            className="btn border"
+                                            className="btn category-dropdown-btn"
                                             type="button"
                                             data-bs-toggle="dropdown"
                                             aria-expanded="false"
-                                            style={{
-                                                borderRadius: '50px 0 0 50px',
-                                                borderColor: '#dee2e6',
-                                                backgroundColor: 'white',
-                                                color: '#6c757d',
-                                                width: '120px',
-                                                whiteSpace: 'nowrap',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                borderRight: 'none',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                padding: '0.375rem 0.75rem'
-                                            }}
                                         >
-                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{selectedCategoryName}</span>
-                                            <i className="bi bi-chevron-down ms-1" style={{ fontSize: '0.8rem' }}></i>
+                                            <span>{selectedCategoryName}</span>
+                                            <i className="bi bi-chevron-down category-dropdown-icon"></i>
                                         </button>
 
                                         <ul className="dropdown-menu">
@@ -198,34 +163,18 @@ const Navbar = () => {
                                             )}
                                         </ul>
 
-                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <input
                                             type="search"
-                                            className="form-control border"
+                                            className="form-control search-input"
                                             placeholder="Search (e.g. CSC 648 book)"
                                             aria-label="Search"
                                             value={localSearch}
                                             onChange={handleSearchChange}
-                                            style={{
-                                                boxShadow: 'none',
-                                                borderColor: '#dee2e6',
-                                                borderRight: 'none',
-                                                borderLeft: '2px solid #dee2e6',
-                                                borderRadius: '0'
-                                            }}
                                         />
 
-                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <button
-                                            className="btn border"
+                                            className="btn search-submit-btn"
                                             type="submit"
-                                            style={{
-                                                borderRadius: '0 50px 50px 0',
-                                                borderColor: '#dee2e6',
-                                                backgroundColor: 'white',
-                                                color: '#6c757d',
-                                                borderLeft: '2px solid #dee2e6'
-                                            }}
                                         >
                                             <i className="bi bi-search"></i>
                                         </button>
@@ -233,37 +182,29 @@ const Navbar = () => {
                                     
                                     {!isValid && localSearch && (
                                         <div 
-                                            className="alert alert-danger py-2 w-100" 
-                                            role="alert" 
-                                            style={{ 
-                                                fontSize: '0.875rem',
-                                                position: 'absolute',
-                                                top: '100%',
-                                                zIndex: 1000
-                                            }}
+                                            className="alert alert-danger py-2 w-100 validation-alert" 
+                                            role="alert"
                                         >
                                             Please enter 1-40 alphanumeric characters only
                                         </div>
                                     )}
                                 </form>
                             </div>
-                            {/* Consider extracting navigation buttons to a separate component */}
-                            <div className="d-flex gap-2 ms-auto" style={{ marginRight: '-4rem' }}>
-                                <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
+                            <div className="d-flex gap-2 ms-auto action-buttons">
+                                <button className="btn btn-primary action-btn" onClick={() => navigate('/dashboard/post')}>
                                     Post
                                 </button>
                                 {isAuthenticated ? (
                                     <div className="dropdown">
                                         <button 
-                                            className="btn btn-outline-secondary px-4" 
-                                            style={{ borderRadius: '50px' }}
+                                            className="btn btn-outline-secondary action-btn"
                                             onClick={() => setShowDropdown(!showDropdown)}
                                             ref={accountBtnRef}
                                         >
                                             Account
                                         </button>
                                         {showDropdown && (
-                                            <div className="dropdown-menu show" style={{ right: '0', left: 'auto' }} ref={dropdownRef}>
+                                            <div className="dropdown-menu show" ref={dropdownRef}>
                                                 <button className="dropdown-item" onClick={() => navigate('/dashboard')}>
                                                     Dashboard
                                                 </button>
@@ -274,11 +215,11 @@ const Navbar = () => {
                                         )}
                                     </div>
                                 ) : (
-                                    <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/login')}>
+                                    <button className="btn btn-outline-secondary action-btn" onClick={() => navigate('/login')}>
                                         Login
                                     </button>
                                 )}
-                                <button className="btn btn-outline-secondary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/about')}>
+                                <button className="btn btn-outline-secondary action-btn" onClick={() => navigate('/about')}>
                                     About Us
                                 </button>
                             </div>
@@ -290,5 +231,4 @@ const Navbar = () => {
     );
 };
 
-// Consider adding component documentation using JSDoc
 export default Navbar;
