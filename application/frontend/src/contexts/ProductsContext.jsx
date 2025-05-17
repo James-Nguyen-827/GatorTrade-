@@ -1,58 +1,88 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+/**
+ * Products Context
+ * 
+ * Manages the global state for products including:
+ * - Product fetching and caching
+ * - Search functionality
+ * - Category filtering
+ * - Sorting (price, date)
+ * - URL synchronization
+ * 
+ * @author Team 3
+ * @version 1.0.0
+ */
+
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useCategories } from './CategoriesContext';
-import { API_URL } from '../utils/constants';
+import apiClient from '../utils/apiClient';
 
 const ProductsContext = createContext();
 
 export const ProductsProvider = ({ children }) => {
     const { selectedCategory } = useCategories();
-    const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // State
+    // Initialize state with default values
     const [productsData, setProductsData] = useState({
         data: [],
         count: 0,
         totalCount: 0,
         searchQuery: ''
     });
-    const [sortedProducts, setSortedProducts] = useState([]);
+    
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState('latest');
 
-    // Fetch products whenever search or category changes
-    useEffect(() => {
-        const constructProductsUrl = () => {
-            let url;
+    // Memoize sorted products to prevent unnecessary re-computations
+    const sortedProducts = useMemo(() => {
+        const result = [...productsData.data];
 
-            if (searchQuery.trim() !== '') { 
-                url = `${API_URL}/api/products/search/all?query=${encodeURIComponent(searchQuery)}&categoryId=${selectedCategory}`;
-            } else if (selectedCategory !== 'all') {
-                url = `${API_URL}/api/products/category/${selectedCategory}`;
-            } else {
-                url = `${API_URL}/api/products/`;
+        if (result.length === 0) return [];
+
+        // Sort products based on selected criteria
+        switch (sortBy) {
+            case 'price_asc':
+                return result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+            case 'price_desc':
+                return result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+            case 'latest':
+            default:
+                return result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+    }, [sortBy, productsData.data]);
+
+    /**
+     * Constructs the API endpoint URL based on current search and category filters
+     * @returns {string} The API endpoint URL
+     */
+    const constructProductsUrl = useCallback(() => {
+        if (searchQuery.trim() !== '') {
+            const searchParams = new URLSearchParams();
+            searchParams.append('query', searchQuery);
+            if (selectedCategory !== 'all') {
+                searchParams.append('categoryId', selectedCategory);
             }
-        
-            return url;
-        };
+            return `/api/products/search/all?${searchParams.toString()}`;
+        } else if (selectedCategory !== 'all') {
+            return `/api/products/category/${selectedCategory}`;
+        } else {
+            return '/api/products/';
+        }
+    }, [searchQuery, selectedCategory]);
 
+    // Fetch products when search query or category changes
+    useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
             setError(null);
             
             try {
                 const url = constructProductsUrl();
-                const response = await fetch(url);
-                
-                if (!response.ok) {
-                    console.error('Error fetching products:', response);
-                }
-                
-                const data = await response.json();
+                const { data } = await apiClient.get(url);
                 setProductsData(data);
             } catch (err) {
                 console.error('Error fetching products:', err);
@@ -71,34 +101,7 @@ export const ProductsProvider = ({ children }) => {
         fetchProducts();
     }, [searchQuery, selectedCategory]);
 
-    // Local sorting
-    useEffect(() => {
-        let result = [...productsData.data];
-
-        // Skip processing if data is empty
-        if (result.length === 0) {
-            setSortedProducts([]);
-            return;
-        }
-
-        // Apply sorting
-        switch (sortBy) {
-            case 'price_asc':
-                result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-                break;
-            case 'price_desc':
-                result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
-                break;
-            case 'latest':
-            default:
-                result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-                break;
-        }
-
-        setSortedProducts(result);
-    }, [sortBy, productsData.data]);
-
-    // Update URL when search changes
+    // Sync search query with URL parameters
     useEffect(() => {
         const newParams = new URLSearchParams(searchParams);
         if (searchQuery.trim() === '') {
@@ -109,7 +112,7 @@ export const ProductsProvider = ({ children }) => {
         setSearchParams(newParams);
     }, [searchQuery, setSearchParams]);
 
-    // Handle initial URL params
+    // Load initial search query from URL
     useEffect(() => {
         const searchParam = searchParams.get('search');
         if (searchParam !== searchQuery) {
@@ -134,6 +137,11 @@ export const ProductsProvider = ({ children }) => {
     );
 };
 
+/**
+ * Custom hook to access the products context
+ * @returns {Object} Products context value
+ * @throws {Error} If used outside of ProductsProvider
+ */
 export function useProducts() {
     const context = useContext(ProductsContext);
     if (!context) {
