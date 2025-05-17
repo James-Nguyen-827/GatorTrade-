@@ -17,6 +17,10 @@
  * 
  * @author Team 3
  * @version 1.0.0
+ * 
+ * // Consider breaking this component into smaller sub-components for better maintainability
+ * // Add prop-types for better type checking and documentation
+ * // Consider using TypeScript for better type safety
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -50,6 +54,7 @@ const Navbar = () => {
     const dropdownRef = useRef(null);
     const accountBtnRef = useRef(null);
 
+    // Consider extracting this click outside handler to a custom hook for reusability
     useEffect(() => {
         if (!showDropdown) return;
         function handleClickOutside(event) {
@@ -66,6 +71,7 @@ const Navbar = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showDropdown]);
 
+    // Consider moving validation logic to a separate utility file
     const validateSearch = (value) => {
         // Allow empty searches
         if (value.trim() === '') return true;
@@ -78,6 +84,7 @@ const Navbar = () => {
         return alphanumericRegex.test(value);
     };
 
+    // Consider using a debounce function for search to improve performance
     const handleSearch = (e) => {
         e.preventDefault();
         if (!validateSearch(localSearch)) {
@@ -109,6 +116,7 @@ const Navbar = () => {
 
     return (
         <>
+            {/* Consider extracting this banner to a separate component */}
             <div style={{ width: '100%', background: '#f8f9fa', padding: '2px 0', textAlign: 'center' }}>
                 <div style={{ fontSize: '0.85rem', color: '#888' }}>
                     SFSU Software Engineering Project CSC 648-848, Spring 2025. For Demonstration Only
@@ -117,6 +125,7 @@ const Navbar = () => {
                     CSC 648/848 Spring 2025 Team 3
                 </div>
             </div>
+            {/* Consider moving inline styles to CSS classes for better maintainability */}
             <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
                 <div className="container">
                     <a className="navbar-brand fw-semibold" href="/" style={{ 
@@ -129,12 +138,14 @@ const Navbar = () => {
                         padding: '0',
                         lineHeight: '1.2'
                     }}>GatorTrade</a>
-                    {/* Only show search bar and buttons if not on About page */}
+                    {/* Consider extracting search form to a separate component */}
                     {!isAuthPage && !isAboutPage && (
                         <>
                             <div className="d-flex justify-content-center flex-grow-1 me-3">
                                 <form className="input-group position-relative" style={{ maxWidth: '500px', width: '100%' }} onSubmit={handleSearch}>
                                     <div className="input-group">
+
+                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <button
                                             className="btn border"
                                             type="button"
@@ -187,6 +198,7 @@ const Navbar = () => {
                                             )}
                                         </ul>
 
+                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <input
                                             type="search"
                                             className="form-control border"
@@ -203,6 +215,7 @@ const Navbar = () => {
                                             }}
                                         />
 
+                                        {/* Consider moving inline styles to CSS classes for better maintainability */}
                                         <button
                                             className="btn border"
                                             type="submit"
@@ -234,6 +247,7 @@ const Navbar = () => {
                                     )}
                                 </form>
                             </div>
+                            {/* Consider extracting navigation buttons to a separate component */}
                             <div className="d-flex gap-2 ms-auto" style={{ marginRight: '-4rem' }}>
                                 <button className="btn btn-primary px-4" style={{ borderRadius: '50px' }} onClick={() => navigate('/dashboard/post')}>
                                     Post
@@ -276,4 +290,5 @@ const Navbar = () => {
     );
 };
 
+// Consider adding component documentation using JSDoc
 export default Navbar;

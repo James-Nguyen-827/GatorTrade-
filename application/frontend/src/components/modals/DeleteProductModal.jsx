@@ -17,10 +17,13 @@
 
 import React from 'react';
 
-const DeleteProductModal = ({ product, onClose, onConfirm }) => {
+const DeleteProductModal = ({ show, product, onClose, onConfirm }) => {
+
+  if (!show) return null;
+
   return (
     <>
-      <div className="modal fade show d-block" tabIndex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+      <div className="modal fade show d-block" tabIndex="-1" aria-labelledby="deleteModalLabel" aria-hidden={show ? "false" : "true"}>
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-header">
