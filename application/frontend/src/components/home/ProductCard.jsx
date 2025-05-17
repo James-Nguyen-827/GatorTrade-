@@ -18,15 +18,8 @@
  */
 
 import React from 'react';
-import { useCategories } from '../../contexts/CategoriesContext';
 
 function ProductCard({ product }) {
-
-
-    // IS THIS IDEAL?
-    const { categories } = useCategories();
-    const category = categories.find(cat => cat.id === product.categoryId);
-
 
     return (
         <div className="col-12 mb-3">
@@ -51,7 +44,7 @@ function ProductCard({ product }) {
                             {product.description}
                         </p>
                         <p className="card-text text-muted mb-0" style={{ fontSize: '0.9rem' }}>
-                            Category: {category?.name || ''}
+                            Category: {product.category.name}
                         </p>
                     </div>
 
@@ -59,16 +52,15 @@ function ProductCard({ product }) {
                     <div className="col-md-3 d-flex flex-column justify-content-center align-items-center p-3">
                         <h4 className="mb-3">${product.price}</h4>
                         <div className="d-grid w-100 gap-2">
-                        <a 
-                            href={`/product/${product.id}`} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="btn btn-outline-primary"
-                            >
-                            Details
+                            <a 
+                                href={`/product/${product.id}`} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="btn btn-outline-primary"
+                                >
+                                Details
                             </a>
-
-                        </div>
+                        </div>                        
                     </div>
                 </div>
             </div>

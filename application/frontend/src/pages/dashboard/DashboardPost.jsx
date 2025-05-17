@@ -154,7 +154,17 @@ const DashboardPost = () => {
   return (
     <div className="container mt-4">
 
-      <SuccessModal show={showSuccessModal} action={() => navigate('/dashboard')}/>
+      <SuccessModal 
+        show={showSuccessModal} 
+        action={() => navigate('/dashboard')}
+        message={
+          <>
+            Post successfully sent. Please note<br />
+            it may take up to 24 hours before<br />
+            it gets reviewed by an admin
+          </>
+        }
+      />
 
       <h2 className="mb-4">Post a product for sale</h2>
       

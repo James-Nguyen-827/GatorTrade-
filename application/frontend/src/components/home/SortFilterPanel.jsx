@@ -22,10 +22,9 @@ import React from 'react';
 
 const SortFilterPanel = ({ sortBy, onSortChange }) => {
   return (
-    <div className="">
-      <div className=" p-3 rounded">
+      <div className="rounded">
         <select 
-          className="form-select mb-4"
+          className="form-select"
           value={sortBy}
           onChange={onSortChange}
         >
@@ -33,7 +32,6 @@ const SortFilterPanel = ({ sortBy, onSortChange }) => {
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
         </select>
-      </div>
     </div>
   );
 };
