@@ -18,15 +18,8 @@
  */
 
 import React from 'react';
-import { useCategories } from '../../contexts/CategoriesContext';
 
 function ProductCard({ product }) {
-
-
-    // IS THIS IDEAL?
-    const { categories } = useCategories();
-    const category = categories.find(cat => cat.id === product.categoryId);
-
 
     return (
         <div className="col-12 mb-3">
@@ -51,7 +44,7 @@ function ProductCard({ product }) {
                             {product.description}
                         </p>
                         <p className="card-text text-muted mb-0" style={{ fontSize: '0.9rem' }}>
-                            Category: {category?.name || ''}
+                            Category: {product.category.name}
                         </p>
                     </div>
 
@@ -67,10 +60,7 @@ function ProductCard({ product }) {
                                 >
                                 Details
                             </a>
-
-                        </div>
-
-                        
+                        </div>                        
                     </div>
                 </div>
             </div>
