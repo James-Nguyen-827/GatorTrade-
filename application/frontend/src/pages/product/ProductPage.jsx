@@ -21,7 +21,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import ImageGallery from "../../components/product/ImageGallery";
+import MediaGallery from "../../components/product/ImageGallery";
 import MessageSeller from "../../components/product/MessageSeller";
 import LoadingSkeleton from "../../components/product/LoadingSkeleton";
 import apiClient from "../../utils/apiClient";
@@ -94,8 +94,8 @@ function ProductPage() {
           <h1 className="mb-4 display-5 fw-semibold">{product.name}</h1>
 
           {/* Main product image gallery */}
-          <ImageGallery
-            images={product.media} 
+          <MediaGallery
+            media={product.media} 
             productName={product.name}
           />
 
