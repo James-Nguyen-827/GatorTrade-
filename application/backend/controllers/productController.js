@@ -89,6 +89,37 @@ const ProductController = {
     },
 
     /**
+     * GET /api/products/status/:status
+     * Example: /api/products/status/Approved?limit=10&offset=20
+     */
+    async getProductsByStatus(req, res, next) {
+        const { status } = req.params;
+        const { limit, offset } = req.query;
+
+        // ✅ Basic validation
+        const allowed = ["Pending", "Approved", "Rejected"];
+        if (!allowed.includes(status)) {
+            return next(
+                createError(
+                    400,
+                    `Invalid status: '${status}'. Allowed: ${allowed.join(", ")}`
+                )
+            );
+        }
+
+        try {
+            const products = await productService.getProductsByStatus(status, {
+                limit: Number(limit) || undefined,
+                offset: Number(offset) || undefined,
+            });
+
+            res.json({ success: true, count: products.length, data: products });
+        } catch (err) {
+            next(err); // handled by global error middleware
+        }
+    },
+
+    /**
      * Search for products based on a query string with pagination support
      * @param {Object} req - Express request object with search query parameter
      * @param {Object} res - Express response object
