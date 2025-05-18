@@ -79,7 +79,8 @@ const ProductFormFields = ({
         id="productDescription"
         name="productDescription"
         label="Product description"
-        placeholder="e.g. (software engineering book suggested in Dr. Petkovic's CSC 648 class.)"
+        placeholder="Enter a description of the product you're selling. If this material relates to specific class enter class number e.g. CSC 413"
+        maxLength={255}
         register={register}
         errors={errors}
       />
