@@ -28,12 +28,19 @@ function ProductCard({ product }) {
                     {/* Left side - Image */}
                     <div className="col-md-3">
                         <div className="bg-light h-100" style={{ minHeight: '200px' }}>
-                            <img 
-                                src={product.media[0].url || '/placeholder.png'} 
-                                className="w-100 h-100"
-                                alt={product.name}
-                                style={{ objectFit: 'cover' }}
-                            />
+                            <a 
+                                href={`/product/${product.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ display: 'block', height: '100%' }}
+                            >
+                                <img 
+                                    src={product.media[0].url || '/placeholder.png'} 
+                                    className="w-100 h-100"
+                                    alt={product.name}
+                                    style={{ objectFit: 'cover' }}
+                                />
+                            </a>
                         </div>
                     </div>
                     
