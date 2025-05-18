@@ -17,11 +17,11 @@ import MediaUpload from './MediaUpload';
  * @param {Array} props.productImages - Current product images array
  * @param {Array} props.productVideos - Current product videos array
  */
-const ProductFormFields = ({ 
-  categories, 
-  register, 
-  errors, 
-  watch, 
+const ProductFormFields = ({
+  categories,
+  register,
+  errors,
+  watch,
   setError,
   setValue,
   productImages,
@@ -105,7 +105,7 @@ const ProductFormFields = ({
           maxFiles={4}
         />
         {errors.productImages && (
-          <div className="text-danger small">{errors.productImages.message}</div>
+          <div className="text-danger small pb-3 fw-bold">{errors.productImages.message}</div>
         )}
       </div>
 
