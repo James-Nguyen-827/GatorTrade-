@@ -17,14 +17,11 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import ViewMessageModal from '../modals/ViewMessageModal';
 import apiClient from '../../utils/apiClient';
 import { useAuth } from '../../contexts/AuthContext';
 
 const UserMessages = () => {
   // State management for messages and UI controls
-  const [selectedMessage, setSelectedMessage] = useState(null);  // Tracks message selected for viewing
-  const [showModal, setShowModal] = useState(false);            // Controls message modal visibility
   const [messages, setMessages] = useState([]);                 // Stores user's messages
   const [loading, setLoading] = useState(true);                // Tracks data loading state
   const [error, setError] = useState(null);                    // Stores error messages
@@ -48,19 +45,9 @@ const UserMessages = () => {
     fetchMessages();
   }, []);
 
-  // Handlers for message modal interactions
-  const handleMessageClick = (message) => {
-    setSelectedMessage(message);
-    setShowModal(true);
-  };
-
   const handleCloseModal = () => {
     setSelectedMessage(null);
     setShowModal(false);
-  };
-
-  const handleSendMessage = (messageText) => {
-    handleCloseModal();
   };
 
   // Loading state display
@@ -85,6 +72,8 @@ const UserMessages = () => {
     );
   }
 
+  console.log(messages[0])
+
   return (
     <>
       <div className="col-8">
@@ -97,7 +86,7 @@ const UserMessages = () => {
           /* Message list layout */
           <div className="row g-3">
             {messages.map((message) => (
-              <div key={message.id} className="card" onClick={() => handleMessageClick(message)}>
+              <div key={message.id} className="card">
                 <div className="card-body">
                   <div className="row">
                     {/* Message content and sender info */}
@@ -121,14 +110,6 @@ const UserMessages = () => {
         )}
       </div>
 
-      {/* Message view modal */}
-      {selectedMessage && (
-        <ViewMessageModal
-          show={showModal}
-          message={selectedMessage}
-          onClose={handleCloseModal}
-        />
-      )}
     </>
   );
 };
