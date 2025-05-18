@@ -96,6 +96,7 @@ const DashboardPost = () => {
 
     try {
       const isValid = await trigger();
+      
       if (!isValid) {
         console.log('Form validation failed');
         return;
@@ -126,13 +127,10 @@ const DashboardPost = () => {
         });
       }
 
-
-      console.log(formData);
-
-      // const response = await apiClient.post('/api/products', 
-      //   formData, {
-      //   headers: {'Content-Type': 'multipart/form-data',},
-      // });
+      const response = await apiClient.post('/api/products', 
+        formData, {
+        headers: {'Content-Type': 'multipart/form-data',},
+      });
 
       if (response.status === 201) {
         setShowSuccessModal(true);
