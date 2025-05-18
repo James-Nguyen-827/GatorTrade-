@@ -9,12 +9,13 @@ function MessageSeller({ productId, sellerId }) {
   const [messageText, setMessageText] = useState("");
   const [sending, setSending] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showAlreadySentModal, setShowAlreadySentModal] = useState(false);
   const { user } = useAuth();
   const MAX_LENGTH = 255; // Maximum characters allowed in message
 
   // Handler for sending messages to the backend
   const handleSendMessage = async () => {
-    if (!messageText.trim()) return;
+    if (!messageText.trim() || !user) return;
     
     setSending(true);
     try {
@@ -26,11 +27,15 @@ function MessageSeller({ productId, sellerId }) {
         productId: productId
       }
 
-      console.log(data)
-
       // Send message to backend API
-      await apiClient.post('/api/messages', data);
-      
+      const result = await apiClient.post('/api/messages', data);
+
+      if (result.data.isMessageSentForProduct) {
+        setShowAlreadySentModal(true);
+        setMessageText(""); // Clear message input
+        return;
+      }
+
       setMessageText(""); // Clear message input after successful send
       setShowSuccessModal(true);
     } catch (error) {
@@ -51,12 +56,12 @@ function MessageSeller({ productId, sellerId }) {
       <div className="form-group mb-4">
         <textarea
           className="form-control border-secondary-subtle"
-          placeholder="Type your message here..."
+          placeholder={user ? "Type your message here..." : "Please login to send a message"}
           value={messageText}
           onChange={e => setMessageText(e.target.value)}
           rows={4}
           maxLength={MAX_LENGTH}
-          disabled={sending}
+          disabled={sending || !user}
         />
         <small className="text-secondary d-block text-end mt-2">
           {messageText.length}/{MAX_LENGTH}
@@ -67,14 +72,14 @@ function MessageSeller({ productId, sellerId }) {
       <button
         className="btn btn-primary w-100"
         onClick={handleSendMessage}
-        disabled={!messageText.trim() || sending}
+        disabled={!messageText.trim() || sending || !user}
       >
         {sending ? (
           <>
             <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
             <span>Sending...</span>
           </>
-        ) : 'Send Message'}
+        ) : user ? 'Send Message' : 'Please Login to Send Message'}
       </button>
       
       {/* Success Modal */}
@@ -82,6 +87,13 @@ function MessageSeller({ productId, sellerId }) {
         show={showSuccessModal}
         action={() => setShowSuccessModal(false)}
         message="Message sent successfully to the seller!"
+      />
+
+      {/* Already Sent Modal */}
+      <SuccessModal 
+        show={showAlreadySentModal}
+        action={() => setShowAlreadySentModal(false)}
+        message="Message already sent for this product to this user."
       />
     </div>
   );

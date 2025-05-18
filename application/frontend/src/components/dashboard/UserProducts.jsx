@@ -87,6 +87,8 @@ const UserProducts = () => {
     );
   }
 
+  console.log(products[0]);
+
   return (
     <div className="col-8">
       {/* Display message when no products exist */}
@@ -113,6 +115,15 @@ const UserProducts = () => {
 
                     {/* Product details column */}
                     <div className="col-8">
+
+                    <span className={`badge mb-2 ${
+                          product.status === 'Approved' ? 'bg-success' :
+                          product.status === 'Rejected' ? 'bg-danger' :
+                          'bg-warning'
+                        }`}>
+                          {product.status || 'Pending'}
+                        </span>
+                        
                       <h5 className="card-title mb-1">{product.name}</h5>
                       <p className="card-text text-muted mb-1">{product.description}</p>
                       <p className="card-text mb-0"><strong>${product.price}</strong></p>

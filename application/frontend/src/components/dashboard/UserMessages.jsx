@@ -4,12 +4,13 @@
  * Message management interface with the following features:
  * - Message list display from API
  * - Message filtering
+ * - Visual distinction between sent and received messages
  * 
  * The component includes:
  * - Message thread display
  * - Unread message indicators
  * - Message timestamps
- * - Sender information
+ * - Clear sender/receiver information
  * - Message preview
  * 
  * @author Team 3
@@ -17,14 +18,11 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import ViewMessageModal from '../modals/ViewMessageModal';
 import apiClient from '../../utils/apiClient';
 import { useAuth } from '../../contexts/AuthContext';
 
 const UserMessages = () => {
   // State management for messages and UI controls
-  const [selectedMessage, setSelectedMessage] = useState(null);  // Tracks message selected for viewing
-  const [showModal, setShowModal] = useState(false);            // Controls message modal visibility
   const [messages, setMessages] = useState([]);                 // Stores user's messages
   const [loading, setLoading] = useState(true);                // Tracks data loading state
   const [error, setError] = useState(null);                    // Stores error messages
@@ -48,19 +46,20 @@ const UserMessages = () => {
     fetchMessages();
   }, []);
 
-  // Handlers for message modal interactions
-  const handleMessageClick = (message) => {
-    setSelectedMessage(message);
-    setShowModal(true);
-  };
-
   const handleCloseModal = () => {
     setSelectedMessage(null);
     setShowModal(false);
   };
 
-  const handleSendMessage = (messageText) => {
-    handleCloseModal();
+  // Format date to a readable string
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
   // Loading state display
@@ -85,6 +84,8 @@ const UserMessages = () => {
     );
   }
 
+  console.log(messages[0])
+
   return (
     <>
       <div className="col-8">
@@ -97,26 +98,30 @@ const UserMessages = () => {
           /* Message list layout */
           <div className="row g-3">
             {messages.map((message) => (
-              <div key={message.id} className="card" onClick={() => handleMessageClick(message)}>
+              <div key={message.id} className="card">
                 <div className="card-body">
                   <div className="row">
                     {/* Message content and sender info */}
                     <div className="col-10">
-                      <h5 className="card-title">User {message.senderId}</h5>
+                      <span className={`badge ${message.senderId === user.id ? 'bg-primary' : 'bg-success'} mb-2`}>
+                        {message.senderId === user.id ? 'Sent' : 'Received'}
+                      </span>
+                      <h5 className="card-title">
+                        {message.senderId === user.id ? 'You' : `From: ${message.Sender?.name || message.Sender?.email}`}
+                        {' → '}
+                        {message.receiverId === user.id ? 'You' : `To: ${message.Receiver?.name || message.Receiver?.email}`}
+                      </h5>
                       <p className="card-text text-muted">{message.messageContent}</p>
                     </div>
                     {/* Message thumbnail */}
                     <div className="col-2 text-center">
-                      <img 
-                        src="/images/mocks/postMock.png"
-                        className="img-fluid"
-                        style={{ 
-                          width: '60px',
-                          height: '60px',
-                          objectFit: 'cover'
-                        }} 
-                        alt="Product"
-                      />
+                      {message.Product?.Media?.[0]?.url && (
+                        <img 
+                          src={message.Product.Media[0].url}
+                          className="img-fluid"
+                          alt="Product"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -125,14 +130,6 @@ const UserMessages = () => {
           </div>
         )}
       </div>
-
-      {/* Message view modal */}
-      {showModal && selectedMessage && (
-        <ViewMessageModal
-          message={selectedMessage}
-          onClose={handleCloseModal}
-        />
-      )}
     </>
   );
 };
