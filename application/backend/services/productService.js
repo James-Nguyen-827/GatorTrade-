@@ -386,6 +386,52 @@ const ProductService = {
     },
 
     /**
+     * Fetch products filtered by status.
+     * @param {("Pending"|"Approved"|"Rejected")} status
+     * @param {{ limit?: number, offset?: number }} pagination
+     * @returns {Promise<Product[]>}
+     */
+    async getProductsByStatus(status, { limit = 20, offset = 0 } = {}) {
+        try {
+            logger.info(
+                `🛒 Fetching products with status='${status}' (limit=${limit}, offset=${offset})`
+            );
+
+            const products = await Product.findAll({
+                where: { status }, // filter by status
+                order: [["createdAt", "DESC"]],
+                limit,
+                offset,
+                attributes: [
+                    "id",
+                    "name",
+                    "description", // include full description; trim in controller
+                    "price",
+                    "status",
+                    "createdAt",
+                ],
+                include: [
+                    {
+                        model: Media, // grab thumbnail if present
+                        attributes: ["id", "url", "type"],
+                        limit: 1, // optional: only first media item (thumbnail)
+                    },
+                    {
+                        model: Category,
+                        attributes: ["id", "name"],
+                    },
+                ],
+            });
+
+            logger.info(`✅ Retrieved ${products.length} products`);
+            return products;
+        } catch (error) {
+            logger.error("❌ Error fetching products by status:", error);
+            throw error; // bubble up for controller to handle
+        }
+    },
+
+    /**
      * Create a product and associated media files
      *
      * @param {Object} productData - Product and media details
