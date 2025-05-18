@@ -63,14 +63,15 @@ export const ProductsProvider = ({ children }) => {
         if (searchQuery.trim() !== '') {
             const searchParams = new URLSearchParams();
             searchParams.append('query', searchQuery);
+            searchParams.append('status', 'approved');
             if (selectedCategory !== 'all') {
                 searchParams.append('categoryId', selectedCategory);
             }
             return `/api/products/search/all?${searchParams.toString()}`;
         } else if (selectedCategory !== 'all') {
-            return `/api/products/category/${selectedCategory}`;
+            return `/api/products/category/${selectedCategory}?status=approved`;
         } else {
-            return '/api/products/';
+            return '/api/products/?status=approved';
         }
     }, [searchQuery, selectedCategory]);
 
@@ -83,7 +84,10 @@ export const ProductsProvider = ({ children }) => {
             try {
                 const url = constructProductsUrl();
                 const { data } = await apiClient.get(url);
-                setProductsData(data);
+
+                const approvedProducts = data.data.filter(product => product.status === "Approved");
+
+                setProductsData({data: approvedProducts});
             } catch (err) {
                 console.error('Error fetching products:', err);
                 setError('Failed to load products. Please try again later.');
