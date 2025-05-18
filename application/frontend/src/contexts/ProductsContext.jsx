@@ -61,18 +61,22 @@ export const ProductsProvider = ({ children }) => {
      */
     const constructProductsUrl = useCallback(() => {
         if (searchQuery.trim() !== '') {
+
             const searchParams = new URLSearchParams();
+
             searchParams.append('query', searchQuery);
-            searchParams.append('status', 'approved');
+
             if (selectedCategory !== 'all') {
                 searchParams.append('categoryId', selectedCategory);
             }
+            
             return `/api/products/search/all?${searchParams.toString()}`;
         } else if (selectedCategory !== 'all') {
-            return `/api/products/category/${selectedCategory}?status=approved`;
+            return `/api/products/category/${selectedCategory}`;
         } else {
-            return '/api/products/?status=approved';
+            return '/api/products/';
         }
+
     }, [searchQuery, selectedCategory]);
 
     // Fetch products when search query or category changes
