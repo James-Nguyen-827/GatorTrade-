@@ -50,16 +50,39 @@ const MessageService = {
                 order: [["createdAt", "DESC"]],
                 limit,
                 offset,
+
+                // ↳ only keep the Message columns you really need
+                attributes: [
+                    "id",
+                    "messageContent",
+                    "senderId",
+                    "receiverId",
+                    "createdAt",
+                ],
+
                 include: [
+                    // ----- product (with media) -----
                     {
                         model: Product,
+                        attributes: ["id", "name", "description", "price"],
                         include: [
                             {
                                 model: Media,
-                                attributes: ["id", "url", "type"], // Fetch only necessary fields
+                                attributes: ["id", "url", "type"],
                             },
                         ],
-                        attributes: ["id", "name", "description", "price"], // Optional: limit product fields
+                    },
+                    // ----- sender -----
+                    {
+                        model: User,
+                        as: "Sender", // must match association alias
+                        attributes: ["id", "name", "email"],
+                    },
+                    // ----- receiver -----
+                    {
+                        model: User,
+                        as: "Receiver", // must match association alias
+                        attributes: ["id", "name", "email"],
                     },
                 ],
             });
@@ -91,15 +114,28 @@ const MessageService = {
             const message = await Message.findOne({
                 where: { id: messageId },
                 include: [
+                    // ----- product & related media -----
                     {
                         model: Product,
+                        attributes: ["id", "name", "description", "price"],
                         include: [
                             {
                                 model: Media,
-                                attributes: ["id", "url", "type"], // Only what's needed
+                                attributes: ["id", "url", "type"],
                             },
                         ],
-                        attributes: ["id", "name", "description", "price"], // Optional: limit fields
+                    },
+                    // ----- sender -----
+                    {
+                        model: User,
+                        as: "Sender", // must match the alias in Message.associate
+                        attributes: ["id", "name", "email"], // tailor fields as needed
+                    },
+                    // ----- receiver -----
+                    {
+                        model: User,
+                        as: "Receiver", // must match the alias in Message.associate
+                        attributes: ["id", "name", "email"],
                     },
                 ],
             });
@@ -107,7 +143,7 @@ const MessageService = {
             if (!message) {
                 logger.warn(`⚠️ No message found with ID: ${messageId}`);
                 throw new Error(
-                    "Message not found for messageId: " + messageId
+                    `Message not found for messageId: ${messageId}`
                 );
             }
 
