@@ -85,9 +85,6 @@ const UserMessages = () => {
     );
   }
 
-
-  console.log(messages);
-
   return (
     <>
       <div className="col-8">
@@ -111,13 +108,8 @@ const UserMessages = () => {
                     {/* Message thumbnail */}
                     <div className="col-2 text-center">
                       <img 
-                        src="/images/mocks/postMock.png"
+                        src={message.Product.Media[0].url}
                         className="img-fluid"
-                        style={{ 
-                          width: '60px',
-                          height: '60px',
-                          objectFit: 'cover'
-                        }} 
                         alt="Product"
                       />
                     </div>
@@ -130,8 +122,9 @@ const UserMessages = () => {
       </div>
 
       {/* Message view modal */}
-      {showModal && selectedMessage && (
+      {selectedMessage && (
         <ViewMessageModal
+          show={showModal}
           message={selectedMessage}
           onClose={handleCloseModal}
         />

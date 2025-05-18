@@ -9,6 +9,7 @@ function MessageSeller({ productId, sellerId }) {
   const [messageText, setMessageText] = useState("");
   const [sending, setSending] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showAlreadySentModal, setShowAlreadySentModal] = useState(false);
   const { user } = useAuth();
   const MAX_LENGTH = 255; // Maximum characters allowed in message
 
@@ -27,8 +28,14 @@ function MessageSeller({ productId, sellerId }) {
       }
 
       // Send message to backend API
-      await apiClient.post('/api/messages', data);
-      
+      const result = await apiClient.post('/api/messages', data);
+
+      if (result.data.isMessageSentForProduct) {
+        setShowAlreadySentModal(true);
+        setMessageText(""); // Clear message input
+        return;
+      }
+
       setMessageText(""); // Clear message input after successful send
       setShowSuccessModal(true);
     } catch (error) {
@@ -80,6 +87,13 @@ function MessageSeller({ productId, sellerId }) {
         show={showSuccessModal}
         action={() => setShowSuccessModal(false)}
         message="Message sent successfully to the seller!"
+      />
+
+      {/* Already Sent Modal */}
+      <SuccessModal 
+        show={showAlreadySentModal}
+        action={() => setShowAlreadySentModal(false)}
+        message="Message already sent for this product to this user."
       />
     </div>
   );
