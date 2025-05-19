@@ -90,7 +90,7 @@ function Home() {
             {/* Page Header */}
             <div className="row">
                 <div className="col-12 my-4">
-                    <h1 className="fw-bold">SFSU-exclusive marketplace designed to buy and sell</h1>
+                    <h1 className="fw-semibold">SFSU-exclusive marketplace designed to buy and sell</h1>
                 </div>
             </div>
 
