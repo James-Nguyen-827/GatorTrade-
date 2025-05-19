@@ -91,7 +91,15 @@ export const ProductsProvider = ({ children }) => {
 
                 const approvedProducts = data.data.filter(product => product.status === "Approved");
 
-                setProductsData({data: approvedProducts});
+
+                console.log(approvedProducts);
+
+                setProductsData({
+                    data: approvedProducts,
+                    count: approvedProducts.length, 
+                    totalCount: data.count, 
+                    searchQuery: searchQuery 
+                });
             } catch (err) {
                 console.error('Error fetching products:', err);
                 setError('Failed to load products. Please try again later.');
@@ -99,7 +107,7 @@ export const ProductsProvider = ({ children }) => {
                     data: [],
                     count: 0,
                     totalCount: 0,
-                    searchQuery: ''
+                    searchQuery: searchQuery 
                 });
             } finally {
                 setLoading(false);
