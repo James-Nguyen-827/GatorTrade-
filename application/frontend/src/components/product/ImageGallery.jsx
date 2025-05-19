@@ -2,18 +2,21 @@ import { useState } from 'react';
 
 /**
  * MediaGallery Component
- * Displays a responsive grid of product media items (photos and videos) with a lightbox feature.
- * Supports both image and video content with a modal preview functionality.
+ * Displays product media items with photos section first, followed by videos section.
  * 
  * @param {Object[]} media - Array of media objects containing type ('Photo'|'Video'), url, title, and id
  * @param {string} productName - Name of the product, used for generating accessible alt text
- * @returns {JSX.Element} A grid of media items with lightbox functionality
+ * @returns {JSX.Element} Media gallery with separate photos and videos sections
  */
 function MediaGallery({ media, productName }) {
   // Track the currently selected media item for the lightbox
   const [selectedMedia, setSelectedMedia] = useState(null);
   // Control the visibility of the lightbox modal
   const [showLightbox, setShowLightbox] = useState(false);
+
+  // Filter media by type
+  const photos = media ? media.filter(item => item.type === "Photo") : [];
+  const videos = media ? media.filter(item => item.type === "Video") : [];
 
   // Handler for when a media item is clicked
   const handleMediaClick = (item) => {
@@ -27,33 +30,47 @@ function MediaGallery({ media, productName }) {
     setShowLightbox(false);
   };
 
-  // Render either a video or image based on media type
-  const renderMediaItem = (item, index) => {
-    if (item.type === "Video") {
-      return (
-        <video 
-          src={item.url}
-          className="w-100 h-100 rounded-1 cursor-pointer"
-          controls
-          playsinline
-          preload="metadata"
-          title={item.title || `${productName} - Video ${index + 1}`}
-          onClick={() => handleMediaClick(item)}
-          style={{ cursor: 'pointer', transform: 'rotate(0deg)' }}
-        />
-      );
-    }
-    // Handle type "Photo"
-    return (
-      <img 
-        src={item.url} 
-        className="w-100 h-100 rounded-1"
-        alt={item.title || `${productName} - Photo ${index + 1}`}
-        onClick={() => handleMediaClick(item)}
-        style={{ cursor: 'pointer' }}
-      />
-    );
-  };
+
+  const renderPhotos = () => {
+    return photos.map((photo, index) => (
+      <div key={photo.id || `photo-${index}`} className="col-md-4 mb-4" >
+        <div className="rounded-1 d-flex align-items-center justify-content-center" style={{ height: '250px' }}>
+          <img
+            src={photo.url}
+            className="w-100 h-100 rounded-1"
+            alt={photo.title || `${productName} - Photo ${index + 1}`}
+            onClick={() => handleMediaClick(photo)}
+            style={{ cursor: 'pointer', objectFit: 'cover' }}
+          />
+        </div>
+      </div>
+    ))
+  }
+
+  const renderVideos = () => {
+    return videos.map((video, index) => (
+      <div key={video.id || `video-${index}`} className="col-md-4 mb-4" >
+        <div className="rounded-1 d-flex align-items-center justify-content-center" style={{ height: '250px' }}>
+          <video
+            src={video.url}
+            className="rounded-1 w-100 h-100"
+            controls
+            playsinline
+            preload="metadata"
+            title={video.title || `${productName} - Video ${index + 1}`}
+            onClick={() => handleMediaClick(video)}
+            style={{
+              cursor: 'pointer',
+              transform: 'rotate(0deg)',
+              objectFit: 'contain'
+            }}
+          />
+        </div>
+      </div>
+    ))
+  }
+
+
 
   const renderLightboxContent = () => {
     if (!selectedMedia) return null;
@@ -66,20 +83,20 @@ function MediaGallery({ media, productName }) {
 
     if (selectedMedia.type === "Video") {
       return (
-        <video 
+        <video
           src={selectedMedia.url}
           className="img-fluid"
           controls
           autoPlay
           playsinline
-          style={{...commonStyle, transform: 'rotate(0deg)'}}
+          style={{ ...commonStyle, transform: 'rotate(0deg)', width: 'auto', maxWidth: '100%' }}
           title={selectedMedia.title || `${productName} - Video`}
         />
       );
     }
     return (
-      <img 
-        src={selectedMedia.url} 
+      <img
+        src={selectedMedia.url}
         className="img-fluid"
         style={commonStyle}
         alt={selectedMedia.title || `${productName} - Photo`}
@@ -89,25 +106,21 @@ function MediaGallery({ media, productName }) {
 
   return (
     <>
-      <div className="row">
-        {media && media.length > 0 ? (
-          // Display media items in a responsive grid layout
-          media.map((item, index) => (
-            <div key={item.id || index} className="col-md-4 py-3">
-              {renderMediaItem(item, index)}
-            </div>
-          ))
-        ) : null}
-      </div>
+        <div>
+          <div className="row">
+          {renderPhotos()}
+          {renderVideos()}
+          </div>
+        </div>
 
       {/* Bootstrap Modal Lightbox */}
       {showLightbox && (
         <>
           {/* Modal container with backdrop click handler */}
-          <div 
-            className="modal fade show d-block" 
-            tabIndex="-1" 
-            role="dialog" 
+          <div
+            className="modal fade show d-block"
+            tabIndex="-1"
+            role="dialog"
             aria-hidden="false"
             onClick={handleCloseLightbox}
           >
@@ -115,10 +128,10 @@ function MediaGallery({ media, productName }) {
               <div className="modal-content border-0" style={{ backgroundColor: '#a0a0a0' }}>
                 {/* Modal header with close button */}
                 <div className="modal-header border-0 p-2">
-                  <button 
-                    type="button" 
-                    className="btn-close" 
-                    onClick={handleCloseLightbox} 
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={handleCloseLightbox}
                     aria-label="Close"
                   ></button>
                 </div>
@@ -132,7 +145,7 @@ function MediaGallery({ media, productName }) {
             </div>
           </div>
           {/* Semi-transparent backdrop */}
-          <div 
+          <div
             className="modal-backdrop fade show"
             onClick={handleCloseLightbox}
           ></div>
