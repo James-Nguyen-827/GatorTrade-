@@ -86,16 +86,16 @@ function Home() {
     }, [loading, error, filteredProducts, searchQuery]);
 
     return (
-        <div className="container-fluid">
+        <div className="container" style={{maxWidth: '1000px'}}>
             {/* Page Header */}
             <div className="row">
                 <div className="col-12 my-4">
-                    <h1 className="fw-semibold">SFSU-exclusive marketplace designed to buy and sell</h1>
+                    <h1 className="fw-light text-center display-6 py-4">SFSU-exclusive marketplace designed to buy and sell</h1>
                 </div>
             </div>
 
             {/* Search Results and Sorting Controls */}
-            <div className="d-flex justify-content-between align-items-center">
+            <div className="d-flex justify-content-between align-items-start">
                 <div className="flex-grow-1">
                     <SearchResultsInfo 
                         count={productsData.count}
@@ -110,10 +110,8 @@ function Home() {
             </div>
 
             {/* Product Grid Layout */}
-            <div className="row mt-4">
-                {/* Empty place holder, feel free to remove or see what we do with it. */}
-                <div className="col-md-4"></div>
-                <div className="col-md-8">
+            <div className="row py-4">
+                <div className="" >
                     <div className="row">
                         {content}
                     </div>

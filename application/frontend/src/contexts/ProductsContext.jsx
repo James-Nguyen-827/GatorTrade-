@@ -91,6 +91,9 @@ export const ProductsProvider = ({ children }) => {
 
                 const approvedProducts = data.data.filter(product => product.status === "Approved");
 
+
+                console.log(approvedProducts);
+
                 setProductsData({
                     data: approvedProducts,
                     count: approvedProducts.length, 
