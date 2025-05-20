@@ -50,6 +50,28 @@ const ProductController = {
     },
 
     /**
+     * Get products by user ID with pagination support
+     * @param {Object} req - Express request object with userId parameter
+     * @param {Object} res - Express response object
+     * @returns {Promise<void>} - Returns a JSON array of products in the specified category or error message
+     */
+    async getProductsByUserId(req, res) {
+        try {
+            const userId = req.params.userId;
+            const { limit = DEFAULT_LIMIT, offset = DEFAULT_OFFSET } =
+                req.query;
+            const products = await productService.getProductsByUserId(userId, {
+                limit: parseInt(limit),
+                offset: parseInt(offset),
+            });
+            res.json(products);
+        } catch (error) {
+            logger.error("Error fetching products by user:", error);
+            res.status(500).json({ error: "Internal server error" });
+        }
+    },
+
+    /**
      * Get a single product by its ID
      * @param {Object} req - Express request object with product ID parameter
      * @param {Object} res - Express response object
@@ -63,6 +85,37 @@ const ProductController = {
         } catch (error) {
             logger.error("Error fetching product by ID:", error);
             res.status(500).json({ error: "Internal server error" });
+        }
+    },
+
+    /**
+     * GET /api/products/status/:status
+     * Example: /api/products/status/Approved?limit=10&offset=20
+     */
+    async getProductsByStatus(req, res, next) {
+        const { status } = req.params;
+        const { limit, offset } = req.query;
+
+        // ✅ Basic validation
+        const allowed = ["Pending", "Approved", "Rejected"];
+        if (!allowed.includes(status)) {
+            return next(
+                createError(
+                    400,
+                    `Invalid status: '${status}'. Allowed: ${allowed.join(", ")}`
+                )
+            );
+        }
+
+        try {
+            const products = await productService.getProductsByStatus(status, {
+                limit: Number(limit) || undefined,
+                offset: Number(offset) || undefined,
+            });
+
+            res.json({ success: true, count: products.length, data: products });
+        } catch (err) {
+            next(err); // handled by global error middleware
         }
     },
 

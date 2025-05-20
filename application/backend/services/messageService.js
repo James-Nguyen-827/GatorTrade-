@@ -1,4 +1,4 @@
-const { Message, User } = require("../models"); // Import models
+const { Message, User, Product, Media } = require("../models"); // Import models
 const logger = require("../config/logger");
 const { Op } = require("sequelize");
 /**
@@ -11,13 +11,29 @@ const { Op } = require("sequelize");
 const MessageService = {
     async getAllMessages() {
         try {
-            logger.info("Fetching messages..."); // Debug log
-            const messages = await Message.findAll();
-            logger.info("Messages fetched:", messages); // Log fetched data
+            logger.info("📨 Fetching all messages...");
+
+            const messages = await Message.findAll({
+                include: [
+                    {
+                        model: Product,
+                        include: [
+                            {
+                                model: Media,
+                                attributes: ["id", "url", "type"], // Only necessary fields
+                            },
+                        ],
+                        attributes: ["id", "name", "description", "price"],
+                    },
+                ],
+                order: [["createdAt", "DESC"]],
+            });
+
+            logger.info(`✅ Fetched ${messages.length} messages`);
             return messages;
         } catch (error) {
-            logger.error("Error fetching messages:", error);
-            throw error; // Rethrow error to be handled by the controller
+            logger.error("❌ Error fetching all messages:", error);
+            throw error;
         }
     },
 
@@ -25,7 +41,7 @@ const MessageService = {
         try {
             logger.info(
                 `📨 Fetching messages for userId: ${userId} with limit=${limit}, offset=${offset}`
-            ); // Log query intent
+            );
 
             const messages = await Message.findAll({
                 where: {
@@ -34,18 +50,53 @@ const MessageService = {
                 order: [["createdAt", "DESC"]],
                 limit,
                 offset,
+
+                // ↳ only keep the Message columns you really need
+                attributes: [
+                    "id",
+                    "messageContent",
+                    "senderId",
+                    "receiverId",
+                    "createdAt",
+                ],
+
+                include: [
+                    // ----- product (with media) -----
+                    {
+                        model: Product,
+                        attributes: ["id", "name", "description", "price"],
+                        include: [
+                            {
+                                model: Media,
+                                attributes: ["id", "url", "type"],
+                            },
+                        ],
+                    },
+                    // ----- sender -----
+                    {
+                        model: User,
+                        as: "Sender", // must match association alias
+                        attributes: ["id", "name", "email"],
+                    },
+                    // ----- receiver -----
+                    {
+                        model: User,
+                        as: "Receiver", // must match association alias
+                        attributes: ["id", "name", "email"],
+                    },
+                ],
             });
 
             logger.info(
                 `✅ Retrieved ${messages.length} messages for userId: ${userId}`
-            ); // Log success and count
+            );
             return messages;
         } catch (error) {
             logger.error(
                 `❌ Error fetching messages for userId ${userId}:`,
                 error
-            ); // Log error details
-            throw error; // Rethrow for controller to handle
+            );
+            throw error;
         }
     },
 
@@ -58,26 +109,51 @@ const MessageService = {
      */
     async getMessageById(messageId) {
         try {
-            logger.info(`📩 Fetching message with ID: ${messageId}`); // Log intent
+            logger.info(`📩 Fetching message with ID: ${messageId}`);
 
             const message = await Message.findOne({
                 where: { id: messageId },
+                include: [
+                    // ----- product & related media -----
+                    {
+                        model: Product,
+                        attributes: ["id", "name", "description", "price"],
+                        include: [
+                            {
+                                model: Media,
+                                attributes: ["id", "url", "type"],
+                            },
+                        ],
+                    },
+                    // ----- sender -----
+                    {
+                        model: User,
+                        as: "Sender", // must match the alias in Message.associate
+                        attributes: ["id", "name", "email"], // tailor fields as needed
+                    },
+                    // ----- receiver -----
+                    {
+                        model: User,
+                        as: "Receiver", // must match the alias in Message.associate
+                        attributes: ["id", "name", "email"],
+                    },
+                ],
             });
 
             if (!message) {
-                logger.warn(`⚠️ No message found with ID: ${messageId}`); // Log not found
+                logger.warn(`⚠️ No message found with ID: ${messageId}`);
                 throw new Error(
-                    "Message not found for messageId: " + messageId
+                    `Message not found for messageId: ${messageId}`
                 );
             }
 
-            logger.info(`✅ Message fetched successfully for ID: ${messageId}`); // Log success
+            logger.info(`✅ Message fetched successfully for ID: ${messageId}`);
             return message;
         } catch (error) {
             logger.error(
                 `❌ Error fetching message with ID ${messageId}:`,
                 error
-            ); // Log error
+            );
             throw error;
         }
     },
@@ -96,59 +172,58 @@ const MessageService = {
     async sendMessage({ senderId, receiverId, messageContent, productId }) {
         try {
             logger.info(
-                `📨 Attempting to save message from senderId ${senderId} to receiverId ${receiverId} regarding productId ${productId}`
-            ); // Log intent
+                `📨 Attempting to save message from senderId ${senderId} to receiverId ${receiverId} for productId ${productId}`
+            );
 
-            // Check for missing required fields
             if (!senderId || !receiverId || !messageContent || !productId) {
-                logger.warn(
-                    `⚠️ Missing required fields: senderId, receiverId, messageContent, or productId.`
-                ); // Log missing data
-                throw new Error(
-                    "senderId, receiverId, messageContent, and productId are required."
-                );
+                throw new Error("All fields are required.");
             }
 
-            // Validate that senderId exists in the User table
             const sender = await User.findByPk(senderId);
-            if (!sender) {
-                logger.warn(`⚠️ No user found with senderId: ${senderId}`);
+            if (!sender)
                 throw new Error(`No user found with senderId: ${senderId}`);
-            }
 
-            // Validate that receiverId exists in the User table
             const receiver = await User.findByPk(receiverId);
-            if (!receiver) {
-                logger.warn(`⚠️ No user found with receiverId: ${receiverId}`);
+            if (!receiver)
                 throw new Error(`No user found with receiverId: ${receiverId}`);
-            }
 
-            // Validate that productId exists in the Product table
             const product = await Product.findByPk(productId);
-            if (!product) {
-                logger.warn(`⚠️ No product found with productId: ${productId}`);
+            if (!product)
                 throw new Error(
                     `No product found with productId: ${productId}`
                 );
+
+            // ✅ Check if a message already exists between sender & receiver for the product
+            const existingMessage = await Message.findOne({
+                where: { senderId, receiverId, productId },
+            });
+
+            if (existingMessage) {
+                logger.warn(
+                    `⚠️ Message already sent from ${senderId} to ${receiverId} for product ${productId}`
+                );
+                return {
+                    isMessageSentForProduct: true,
+                    message:
+                        "Message already sent for this product to this user.",
+                };
             }
 
-            // Save the new message to the database
+            // ✅ Proceed to create message
             const newMessage = await Message.create({
                 senderId,
                 receiverId,
                 messageContent,
-                productId, // Product ID is now compulsory
+                productId,
             });
 
-            logger.info(
-                `✅ Message saved successfully with ID: ${newMessage.id}`
-            ); // Log success
-            return newMessage; // Return the created message object
+            logger.info(`✅ Message created with ID ${newMessage.id}`);
+            return {
+                isMessageSentForProduct: false,
+                message: newMessage,
+            };
         } catch (error) {
-            logger.error(
-                `❌ Error saving message from senderId ${senderId} to receiverId ${receiverId}:`,
-                error
-            ); // Log error
+            logger.error("❌ Error creating message:", error);
             throw error;
         }
     },

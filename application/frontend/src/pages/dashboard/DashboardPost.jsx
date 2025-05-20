@@ -19,14 +19,19 @@
  * @version 1.0.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
+
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 
-import MediaUpload from '../../components/dashboard/post/MediaUpload';
 import ProductFormFields from '../../components/dashboard/post/ProductFormFields';
+import SuccessModal from '../../components/modals/SuccessModal';
+
 import { useCategories } from '../../contexts/CategoriesContext';
+import { useAuth } from '../../contexts/AuthContext';
+import apiClient from '../../utils/apiClient';
 
 // Validation schema using Yup
 const validationSchema = yup.object().shape({
@@ -48,20 +53,27 @@ const validationSchema = yup.object().shape({
 });
 
 const DashboardPost = () => {
+  // Navigation and state management hooks
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const { categories } = useCategories();
-  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  // Form handling with react-hook-form
   const { 
     register, 
     handleSubmit, 
     setValue, 
     watch, 
-    setError,
+    setError: setFormError,
     clearErrors,
-    trigger, // Add trigger to manually trigger validation
-    formState: { errors, touchedFields, isSubmitting } 
+    trigger,
+    formState: { errors, touchedFields } 
   } = useForm({
     resolver: yupResolver(validationSchema),
-    mode: 'onChange', // Validate on change
+    mode: 'onChange',
     defaultValues: {
       productName: '',
       productDescription: '',
@@ -72,13 +84,64 @@ const DashboardPost = () => {
     }
   });
 
+  // Watch form fields for real-time updates
   const productImages = watch('productImages');
   const productVideos = watch('productVideos');
 
-  const onSubmit = (data) => {
-    // Handle form submission logic here
-    console.log('Form submitted successfully:', data);
-    // You would typically send this data to your API here
+  // Handle form submission and product creation
+  const onSubmit = async (data, e) => {
+    if (e) {
+      e.preventDefault();
+    }
+
+    try {
+      const isValid = await trigger();
+      
+      if (!isValid) {
+        console.log('Form validation failed');
+        return;
+      }
+
+      setIsSubmitting(true);
+      setError('');
+
+      // Create FormData to handle file uploads
+      const formData = new FormData();
+      formData.append('name', data.productName);
+      formData.append('description', data.productDescription);
+      formData.append('price', data.productPrice);
+      formData.append('categoryId', data.productCategory);
+      formData.append('userId', user.id);
+
+      // Append images
+      if (data.productImages && data.productImages.length > 0) {
+        data.productImages.forEach((file) => {
+          formData.append('media', file);
+        });
+      }
+
+      // Append videos
+      if (data.productVideos && data.productVideos.length > 0) {
+        data.productVideos.forEach((file) => {
+          formData.append('media', file);
+        });
+      }
+
+      const response = await apiClient.post('/api/products', 
+        formData, {
+        headers: {'Content-Type': 'multipart/form-data',},
+      });
+
+      if (response.status === 201) {
+        setShowSuccessModal(true);
+      }
+
+    } catch (err) {
+      console.error('Error creating product:', err);
+      setError(err.error || 'Failed to create product. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Function to handle form submission errors
@@ -86,64 +149,42 @@ const DashboardPost = () => {
     console.log('Form validation errors:', errors);
   };
 
-  // Function to handle form submission
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    
-    // Manually trigger validation for all fields
-    const isValid = await trigger();
-    
-    if (isValid) {
-      handleSubmit(onSubmit, onError)(e);
-    } else {
-      console.log('Form validation failed');
-    }
-  };
-
   return (
     <div className="container mt-4">
+
+      <SuccessModal 
+        show={showSuccessModal} 
+        action={() => navigate('/dashboard')}
+        message={
+          <>
+            Post successfully sent. Please note<br />
+            it may take up to 24 hours before<br />
+            it gets reviewed by an admin
+          </>
+        }
+      />
+
       <h2 className="mb-4">Post a product for sale</h2>
+      
+      {error && <div className="alert alert-danger">{error}</div>}
       
       <div className="row">
         <div className="col-6">
-          <form onSubmit={handleFormSubmit}>
+          <form onSubmit={handleSubmit(onSubmit, onError)}>
             <ProductFormFields 
               categories={categories}
               register={register}
               errors={errors}
               touchedFields={touchedFields}
               watch={watch}
-              setError={setError}
+              setError={setFormError}
               clearErrors={clearErrors}
+              setValue={setValue}
+              productImages={productImages}
+              productVideos={productVideos}
             />
 
-            <div className="mb-4">
-              <label className="form-label">Upload product pictures*</label>
-              <MediaUpload
-                type="image"
-                fieldName="productImages"
-                setValue={setValue}
-                values={productImages}
-                maxFiles={4}
-                required={true}
-              />
-              {errors.productImages && (
-                <div className="text-danger small">{errors.productImages.message}</div>
-              )}
-            </div>
-
-            <div className="mb-4">
-              <label className="form-label">Upload product videos</label>
-              <MediaUpload
-                type="video"
-                fieldName="productVideos"
-                setValue={setValue}
-                values={productVideos}
-                maxFiles={4}
-                required={false}
-              />
-            </div>
-
+            {/* Submit button with loading state */}
             <button 
               type="submit" 
               className="btn btn-primary w-100"
