@@ -2,103 +2,126 @@
  * User Messages Component
  * 
  * Message management interface with the following features:
- * - Message list display
+ * - Message list display from API
  * - Message filtering
+ * - Visual distinction between sent and received messages
  * 
  * The component includes:
  * - Message thread display
  * - Unread message indicators
  * - Message timestamps
- * - Sender information
+ * - Clear sender/receiver information
  * - Message preview
  * 
  * @author Team 3
  * @version 1.0.0
  */
 
-import React, { useState } from 'react';
-import ViewMessageModal from '../modals/ViewMessageModal';
+import React, { useState, useEffect } from 'react';
+import apiClient from '../../utils/apiClient';
+import { useAuth } from '../../contexts/AuthContext';
 
 const UserMessages = () => {
-  const [selectedMessage, setSelectedMessage] = useState(null);
-  const [showModal, setShowModal] = useState(false);
+  // State management for messages and UI controls
+  const [messages, setMessages] = useState([]);                 // Stores user's messages
+  const [loading, setLoading] = useState(true);                // Tracks data loading state
+  const [error, setError] = useState(null);                    // Stores error messages
+  const { user } = useAuth();                                  // Current authenticated user
 
-  // Mock data - replace with actual data from your backend
-  const messages = [
-    {
-      userName: 'Sarah Chen',
-      message: 'Hi! I saw your Yamaha digital piano listing. Is it still available? I\'m interested in purchasing it.',
-      productImage: '/images/mocks/postMock.png'
-    },
-    {
-      userName: 'Michael Rodriguez',
-      message: 'Hello! I\'m interested in your vintage record player. Could you tell me more about its condition and if you\'re willing to negotiate the price?',
-      productImage: '/images/mocks/postMock.png'
-    },
-    {
-      userName: 'Emma Thompson',
-      message: 'The smart home security camera you listed - does it come with the mounting bracket? Also, what\'s the range of the motion detection?',
-      productImage: '/images/mocks/postMock.png'
-    },
-    {
-      userName: 'David Kim',
-      message: 'Hi there! I\'m very interested in your organic coffee subscription. Could you tell me which roasters you work with?',
-      productImage: '/images/mocks/postMock.png'
-    },
-    {
-      userName: 'Lisa Patel',
-      message: 'Is the portable Bluetooth speaker still available? I\'d like to know if it\'s waterproof and how long the battery lasts on a full charge.',
-      productImage: '/images/mocks/postMock.png'
-    },
-    {
-      userName: 'James Wilson',
-      message: 'Hello! I\'m interested in the handmade leather wallet. Could you share more photos of the interior? Also, what are the dimensions?',
-      productImage: '/images/mocks/postMock.png'
-    }
-  ];
+  // Effect hook to load messages when component mounts
+  useEffect(() => {
+    const fetchMessages = async () => {
+      try {
+        const response = await apiClient.get(`/api/messages/user/${user.id}`);
+        setMessages(response.data);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching messages:', err);
+        setError('Failed to load messages. Please try again later.');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleMessageClick = (message) => {
-    setSelectedMessage(message);
-    setShowModal(true);
-  };
+    fetchMessages();
+  }, []);
 
   const handleCloseModal = () => {
     setSelectedMessage(null);
     setShowModal(false);
   };
 
-  const handleSendMessage = (messageText) => {
-    handleCloseModal();
+  // Format date to a readable string
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
+
+  // Loading state display
+  if (loading) {
+    return (
+      <div className="col-8">
+        <div className="alert alert-info">
+          Loading messages...
+        </div>
+      </div>
+    );
+  }
+
+  // Error state display
+  if (error) {
+    return (
+      <div className="col-8">
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  console.log(messages[0])
 
   return (
     <>
       <div className="col-8">
+        {/* Display message when no messages exist */}
         {messages.length === 0 ? (
           <div className="alert alert-info">
             You don't have any messages yet.
           </div>
         ) : (
+          /* Message list layout */
           <div className="row g-3">
-            {messages.map((message, index) => (
-              <div key={index} className="card" onClick={() => handleMessageClick(message)}>
+            {messages.map((message) => (
+              <div key={message.id} className="card">
                 <div className="card-body">
                   <div className="row">
+                    {/* Message content and sender info */}
                     <div className="col-10">
-                      <h5 className="card-title">{message.userName}</h5>
-                      <p className="card-text text-muted">{message.message}</p>
+                      <span className={`badge ${message.senderId === user.id ? 'bg-primary' : 'bg-success'} mb-2`}>
+                        {message.senderId === user.id ? 'Sent' : 'Received'}
+                      </span>
+                      <h5 className="card-title">
+                        {message.senderId === user.id ? 'You' : `From: ${message.Sender?.name || message.Sender?.email}`}
+                        {' → '}
+                        {message.receiverId === user.id ? 'You' : `To: ${message.Receiver?.name || message.Receiver?.email}`}
+                      </h5>
+                      <p className="card-text text-muted">{message.messageContent}</p>
                     </div>
+                    {/* Message thumbnail */}
                     <div className="col-2 text-center">
-                      <img 
-                        src={message.productImage} 
-                        className="img-fluid"
-                        style={{ 
-                          width: '60px',
-                          height: '60px',
-                          objectFit: 'cover'
-                        }} 
-                        alt="Product"
-                      />
+                      {message.Product?.Media?.[0]?.url && (
+                        <img 
+                          src={message.Product.Media[0].url}
+                          className="img-fluid"
+                          alt="Product"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -107,13 +130,6 @@ const UserMessages = () => {
           </div>
         )}
       </div>
-
-      {showModal && selectedMessage && (
-        <ViewMessageModal
-          message={selectedMessage}
-          onClose={handleCloseModal}
-        />
-      )}
     </>
   );
 };

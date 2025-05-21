@@ -20,29 +20,32 @@
  */
 
 import { useEffect, useState } from "react";
-import { API_URL } from "../../utils/constants";
-import { useParams } from "react-router";
-import ComposeMessageModal from "../../components/modals/ComposeMessageModal";
+import { useParams, useNavigate } from "react-router";
+import MediaGallery from "../../components/product/ImageGallery";
+import MessageSeller from "../../components/product/MessageSeller";
+import LoadingSkeleton from "../../components/product/LoadingSkeleton";
+import apiClient from "../../utils/apiClient";
 
 function ProductPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Replace with real fetch logic
     const fetchProduct = async () => {
       try {
-        const url = `${API_URL}/api/products/${id}`;
-        const response = await fetch(url);
-        const data = await response.json();
-
-        console.log(url);
+        setLoading(true);
+        setError(null);
         
+        const {data} = await apiClient.get(`/api/products/${id}`);
+
         setProduct(data.data);
+
       } catch (error) {
         console.error("Error fetching product:", error);
+        setError("Failed to load product. Please try again later.");
       } finally {
         setLoading(false);
       }
@@ -51,27 +54,15 @@ function ProductPage() {
     fetchProduct();
   }, [id]);
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
-
-  const handleSendMessage = (messageText) => {
-    console.log('Sending message:', messageText);
-    // TODO: Implement actual message sending logic
-  };
-
   if (loading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (error) {
     return (
       <div className="container mt-4">
-        <div className="row">
-          <div className="col-lg-7 col-12">
-            <div className="placeholder-glow">
-              <div className="placeholder col-12 mb-3" style={{ height: "200px" }}></div>
-              <div className="placeholder col-6 mb-3"></div>
-              <div className="placeholder col-8 mb-3"></div>
-              <div className="placeholder col-4 mb-3"></div>
-            </div>
-          </div>
+        <div className="alert alert-danger" role="alert">
+          {error}
         </div>
       </div>
     );
@@ -80,96 +71,70 @@ function ProductPage() {
   if (!product) {
     return (
       <div className="container mt-4">
-        <div className="alert alert-danger">
+        <div className="alert alert-warning" role="alert">
           Product not found
+          <button 
+            className="btn btn-link"
+            onClick={() => navigate('/products')}
+          >
+            Return to products
+          </button>
         </div>
       </div>
     );
   }
 
-  // Extract category name safely
-  const categoryName = product.category?.name || 
-                      (typeof product.category === 'string' ? product.category : 'Uncategorized');
-
   return (
     <div className="container mt-4">
-      <h1 className="mb-4">{product.name}</h1>
+      {/* Main product layout grid */}
+      <div className="row g-4">
+        {/* Left column - Product details */}
+        <div className="col-lg-8 col-12">
+          {/* Product title */}
+          <h1 className="mb-4 display-5 fw-semibold">{product.name}</h1>
 
-      {/* Product Details */}
-      <div className="row">
-        <div className="col-lg-7 col-12">
+          {/* Main product image gallery */}
+          <MediaGallery
+            media={product.media} 
+            productName={product.name}
+          />
 
-          {/* Image Gallery */}
-          <div className="row">
-            {product.media && product.media.length > 0 ? (
-              product.media.map((media, index) => (
-                <div key={index} className="col-md-4 mb-3">
-                  <img 
-                    src={media.url} 
-                    className="w-100 h-100"
-                    alt={`${product.name} - Image ${index + 1}`}
-                    style={{ 
-                      height: "200px", 
-                      objectFit: "cover",
-                      border: "1px solid #dee2e6", 
-                      borderRadius: "4px" 
-                    }}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/placeholder.png';
-                    }}
-                  />
-                </div>
-              ))
-            ) : (
-              <div className="col-12 mb-3">
-                <div className="bg-light d-flex align-items-center justify-content-center" 
-                     style={{ height: "200px", border: "1px solid #dee2e6", borderRadius: "4px" }}>
-                  <span className="text-muted">No images available</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Product Description */}
-          <div className="row pb-4">
-            <div className="col-12 py-3">
-              <h4 className="fw-bold">Product description:</h4>
-              <p className="fs-5">
+          {/* Product information section */}
+          <div className="row mt-4">
+            {/* Description - Full width */}
+            <div className="col-12 mb-4">
+              <h3 className="fw-bold mb-2">Product description:</h3>
+              <p className="fs-5 text-secondary lh-base">
                 {product.description}
               </p>
             </div>
 
-            <div className="col-md-6">
-              <h4 className="fw-bold">Product Price:</h4>
-              <p className="fs-5">
+            {/* Category - Half width */}
+            <div className="col-md-6 mb-4">
+              <h3 className="fw-bold mb-2">Product Category:</h3>
+              <p className="fs-5 text-secondary">
+                {product.category.name}
+              </p>
+            </div>
+
+            {/* Price - Half width */}
+            <div className="col-md-6 mb-4">
+              <h3 className="fw-bold mb-2">Product Price:</h3>
+              <p className="fs-5 text-secondary">
                 ${product.price}
               </p>
             </div>
-
-            <div className="col-md-6">
-              <h4 className="fw-bold">Product Category:</h4>
-              <p className="fs-5">
-                {categoryName}
-              </p>
-            </div>
           </div>
+        </div>
 
-          <button 
-            className={`btn w-100 py-2 btn-primary`}
-            onClick={() => setShowModal(true)}
-          >
-            Message seller
-          </button>
+        {/* Right column - Message form */}
+        <div className="col-lg-4">
+          {/* Message seller card */}
+          <div className="bg-light rounded-3 p-4">
+            <MessageSeller productId={product.id} sellerId={product.userId} />
+          </div>
         </div>
       </div>
-
-      {showModal && (
-        <ComposeMessageModal
-          onClose={handleCloseModal}
-          onSendMessage={handleSendMessage}
-        />
-      )}
     </div>
   );
 }

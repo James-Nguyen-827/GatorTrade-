@@ -9,52 +9,40 @@
  * @version 1.0.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DeleteProductModal from '../modals/DeleteProductModal';
+import apiClient from '../../utils/apiClient';
+import { useAuth } from '../../contexts/AuthContext';
 
 const UserProducts = () => {
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  // State management for products and UI controls
+  const [selectedProduct, setSelectedProduct] = useState(null);  // Tracks product selected for deletion
+  const [showDeleteModal, setShowDeleteModal] = useState(false); // Controls delete modal visibility
+  const [products, setProducts] = useState([]);                  // Stores user's products
+  const [loading, setLoading] = useState(true);                 // Tracks data loading state
+  const [error, setError] = useState(null);                     // Stores error messages
+  const { user } = useAuth();                                   // Current authenticated user
 
-  // Mock data. TODO: replace with actual data
-  const products = [
-    {
-      id: 1,
-      name: 'Vintage Record Player',
-      description: 'Classic turntable from the 70s, fully restored with modern components. Perfect for vinyl enthusiasts.',
-      price: 299.99,
-      image: '/images/mocks/postMock.png'
-    },
-    {
-      id: 2,
-      name: 'Smart Home Security Camera',
-      description: '1080p HD camera with night vision, motion detection, and two-way audio. Compatible with Alexa and Google Home.',
-      price: 79.99,
-      image: '/images/mocks/postMock.png'
-    },
-    {
-      id: 3,
-      name: 'Organic Coffee Subscription',
-      description: 'Monthly delivery of freshly roasted, single-origin coffee beans. Includes brewing tips and tasting notes.',
-      price: 24.99,
-      image: '/images/mocks/postMock.png'
-    },
-    {
-      id: 4,
-      name: 'Portable Bluetooth Speaker',
-      description: 'Waterproof speaker with 360° sound, 12-hour battery life, and built-in microphone for hands-free calls.',
-      price: 89.99,
-      image: '/images/mocks/postMock.png'
-    },
-    {
-      id: 5,
-      name: 'Handmade Leather Wallet',
-      description: 'Genuine leather wallet handcrafted in Italy. Features RFID protection and multiple card slots.',
-      price: 59.99,
-      image: '/images/mocks/postMock.png'
+  // Fetches user's products from the API
+  const fetchProducts = async () => {
+    try {
+      const response = await apiClient.get(`/api/products/user/${user.id}`);
+      setProducts(response.data.data);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching products:', err);
+      setError('Failed to load products. Please try again later.');
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
 
+  // Effect hook to load products when component mounts or user ID changes
+  useEffect(() => {
+    fetchProducts();
+  }, [user.id]);
+
+  // Handlers for delete modal interactions
   const handleDeleteClick = (product) => {
     setSelectedProduct(product);
     setShowDeleteModal(true);
@@ -65,44 +53,83 @@ const UserProducts = () => {
     setShowDeleteModal(false);
   };
 
-  const handleConfirmDelete = (productId) => {
-    console.log('Deleting product:', productId);
-    // TODO: Implement actual deletion logic. Do we want to show another modal to confirm the deletion?
-    handleCloseModal();
+  const handleConfirmDelete = async (productId) => {
+    try {
+      await apiClient.delete(`/api/products/${productId}`);
+      // Refresh the products list after successful deletion
+      fetchProducts();
+      handleCloseModal();
+    } catch (err) {
+      console.error('Error deleting product:', err);
+      setError('Failed to delete product. Please try again later.');
+    }
   };
+
+  // Loading state display
+  if (loading) {
+    return (
+      <div className="col-8">
+        <div className="alert alert-info">
+          Loading products...
+        </div>
+      </div>
+    );
+  }
+
+  // Error state display
+  if (error) {
+    return (
+      <div className="col-8">
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  console.log(products[0]);
 
   return (
     <div className="col-8">
+      {/* Display message when no products exist */}
       {products.length === 0 ? (
         <div className="alert alert-info">
           You haven't posted any products yet.
         </div>
       ) : (
+        /* Product grid layout */
         <div className="row g-3">
           {products.map((product) => (
             <div key={product.id} className="col-12">
               <div className="card">
                 <div className="card-body py-3">
                   <div className="row align-items-center">
+                    {/* Product image column */}
                     <div className="col-2 text-center">
                       <img 
-                        src={product.image} 
+                        src={product.media?.[0]?.url || '/images/mocks/postMock.png'} 
                         alt={product.name} 
                         className="img-fluid"
-                        style={{ 
-                          width: '60px',
-                          height: '60px',
-                          objectFit: 'cover'
-                        }} 
                       />
                     </div>
 
+                    {/* Product details column */}
                     <div className="col-8">
+
+                    <span className={`badge mb-2 ${
+                          product.status === 'Approved' ? 'bg-success' :
+                          product.status === 'Rejected' ? 'bg-danger' :
+                          'bg-warning'
+                        }`}>
+                          {product.status || 'Pending'}
+                        </span>
+                        
                       <h5 className="card-title mb-1">{product.name}</h5>
                       <p className="card-text text-muted mb-1">{product.description}</p>
                       <p className="card-text mb-0"><strong>${product.price}</strong></p>
                     </div>
 
+                    {/* Action buttons column */}
                     <div className="col-2 text-center">
                       <button 
                         className="btn btn-danger btn-sm"
@@ -119,8 +146,10 @@ const UserProducts = () => {
         </div>
       )}
 
-      {showDeleteModal && selectedProduct && (
+      {/* Delete confirmation modal */}
+      {selectedProduct && (
         <DeleteProductModal
+          show={showDeleteModal}
           product={selectedProduct}
           onClose={handleCloseModal}
           onConfirm={handleConfirmDelete}

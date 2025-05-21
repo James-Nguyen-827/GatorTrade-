@@ -17,17 +17,17 @@
  */
 
 import React from 'react';
-import { useCategories } from '../../contexts/CategoriesContext';
 import UserProducts from '../../components/dashboard/UserProducts';
 import UserMessages from '../../components/dashboard/UserMessages';
+import { useAuth } from '../../contexts/AuthContext';
 
 const Dashboard = () => {
-  const { categories, selectedCategory, updateCategory } = useCategories();
+  const { user } = useAuth();
 
   return (
     <div className="container py-4">
       <h1 className="h3 mb-4">
-        Welcome <span className="text-muted">&lt;username&gt;</span> to the dashboard
+        Welcome <span className="text-muted">{user?.name || 'Guest'}</span> to the dashboard
       </h1>
 
       <div className="row mb-4">
@@ -66,21 +66,6 @@ const Dashboard = () => {
             </li>
 
           </ul>
-        </div>
-        <div className="col-12 col-md-4 d-flex justify-content-end align-items-end">
-          {/* Category Dropdown */}
-          <select
-            value={selectedCategory}
-            onChange={(e) => updateCategory(e.target.value)}
-            className="form-select w-auto"
-          >
-            <option value="all">All Categories</option>
-            {categories.map(category => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 

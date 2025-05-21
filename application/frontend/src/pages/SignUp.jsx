@@ -22,12 +22,17 @@ import { useForm } from 'react-hook-form';
 import '../components/login.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import apiClient from '../utils/apiClient';
 
 function SignUp() {
+  // Navigation and state management hooks
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const { login } = useAuth();
   
+  // Form handling with react-hook-form
   const {
     register,
     handleSubmit,
@@ -37,19 +42,29 @@ function SignUp() {
     mode: 'onChange'
   });
 
-  const onSubmit = (data) => {
-    // TODO: Add signup logic here
-    console.log(data);
-    // Store user data when signing up
-    const userData = {
-      name: data.name,
-      email: data.email,
-      // Add any other user data you want to store
-    };
-    login(userData); // Set the user as authenticated after signup
-    navigate('/dashboard');
+  // Handle form submission and user registration
+  const onSubmit = async (data) => {
+    try {
+      setIsLoading(true);
+      setError('');
+      
+      const response = await apiClient.post('/api/users/register', {
+        name: data.name,
+        email: data.email,
+        password: data.password
+      });
+
+      login(response.data.user);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error(err);
+      setError(err.error || 'An error occurred during registration. Please try again later.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  // Toggle password visibility
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -59,6 +74,9 @@ function SignUp() {
       <form className="login-form" onSubmit={handleSubmit(onSubmit)}>
         <h1 className="login-title">GatorTrade Sign Up</h1>
         
+        {error && <div className="error-message global-error">{error}</div>}
+        
+        {/* Name input field with validation */}
         <div className="login-field">
           <label htmlFor="name">Name<span className="required">*</span></label>
           <input
@@ -72,6 +90,7 @@ function SignUp() {
           {errors.name && <div className="error-message">{errors.name.message}</div>}
         </div>
 
+        {/* SFSU email input with domain validation */}
         <div className="login-field">
           <label htmlFor="email">Email<span className="required">*</span></label>
           <input
@@ -89,9 +108,9 @@ function SignUp() {
           {errors.email && <div className="error-message">{errors.email.message}</div>}
         </div>
 
+        {/* Password input with visibility toggle and length validation */}
         <div className="login-field">
           <label htmlFor="password">Password<span className="required">*</span></label>
-          <Link to="/forgot-password" className="forgot-link">Forgot your password?</Link>
           <div className="password-input-container">
             <input
               type={showPassword ? "text" : "password"}
@@ -121,6 +140,7 @@ function SignUp() {
           )}
         </div>
 
+        {/* Privacy policy agreement checkbox */}
         <div className="login-field checkbox-field">
           <label className="checkbox-label">
             <input
@@ -135,8 +155,16 @@ function SignUp() {
           {errors.privacyPolicy && <div className="error-message">{errors.privacyPolicy.message}</div>}
         </div>
 
-        <button type="submit" className="login-btn">Sign Up</button>
+        {/* Submit button with loading state */}
+        <button 
+          type="submit" 
+          className="login-btn" 
+          disabled={isLoading}
+        >
+          {isLoading ? 'Signing Up...' : 'Sign Up'}
+        </button>
         
+        {/* Login link for existing users */}
         <div className="signup-link">
           Already have an account? <Link to="/login">Log in here</Link>
         </div>

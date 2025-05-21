@@ -1,32 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
+import BaseField from './BaseField';
 
-const TextAreaField = ({ id, name, label, placeholder, rows = 3, register, errors }) => {
-  const hasError = errors && errors[name];
-  const errorMessage = hasError ? errors[name].message : null;
+/**
+ * Textarea input field component with error handling and validation styling.
+ * Built on top of BaseField for consistent form field behavior.
+ * 
+ * @component
+ * @param {Object} props
+ * @param {string} props.id - HTML id attribute
+ * @param {string} props.name - Field name for form handling
+ * @param {string} props.label - Label text
+ * @param {string} [props.placeholder] - Placeholder text
+ * @param {number} [props.rows=3] - Number of visible text rows
+ * @param {number} [props.maxLength] - Maximum number of characters allowed
+ * @param {Function} props.register - react-hook-form register function
+ * @param {Object} props.errors - Form errors object from react-hook-form
+ * 
+ */
+const TextAreaField = ({ 
+  id, 
+  name, 
+  label, 
+  placeholder, 
+  rows = 3, 
+  maxLength,
+  register, 
+  errors 
+}) => {
+  const [charCount, setCharCount] = useState(0);
+
+  const handleChange = (e) => {
+    setCharCount(e.target.value.length);
+  };
 
   return (
-    <div className="mb-4">
-      <label 
-        htmlFor={id} 
-        className={`form-label ${hasError ? 'text-danger fw-bold' : ''}`}
-      >
-        {label}
-      </label>
-      
+    <BaseField id={id} name={name} label={label} errors={errors}>
       <textarea
         id={id}
-        className={`form-control ${hasError ? 'is-invalid border-danger' : ''}`}
+        className={`form-control ${errors?.[name] ? 'is-invalid border-danger' : ''}`}
         placeholder={placeholder}
         rows={rows}
+        maxLength={maxLength}
+        onChange={handleChange}
         {...register(name)}
       />
-      
-      {hasError && (
-        <div className="invalid-feedback d-block text-danger fw-bold">
-          {errorMessage}
+      {maxLength && (
+        <div className="text-muted mt-1 small">
+          {charCount} / {maxLength} characters
         </div>
       )}
-    </div>
+    </BaseField>
   );
 };
 
